@@ -1,0 +1,22 @@
+SARASLabs Academy — deployment notes
+
+This folder is the first Academy frontend foundation. It is intentionally separate
+from the existing root website so the current SARASLabs homepage and its CNAME remain
+unchanged.
+
+Recommended deployment:
+1. Create a separate GitHub repository, for example: saraslabs-academy.
+2. Upload the CONTENTS of this academy folder to that repository's root.
+3. Enable GitHub Pages for the main branch.
+4. Set the custom domain to academy.saraslabs.in in the repository's Pages settings.
+5. At BigRock DNS, add the CNAME record:
+   Host/Name: academy
+   Points to: saraslabs-ui.github.io
+6. Enable HTTPS after GitHub Pages verifies the DNS record.
+
+Important:
+- Do not replace the main repository's CNAME (saraslabs.in).
+- The current page is a frontend foundation, not a live LMS backend.
+- Student login, course purchases, protected video delivery, tests, payments,
+  teacher/admin dashboards and live-class automation are future implementation work.
+- Confirm the GitHub Pages target hostname shown by GitHub before adding DNS.

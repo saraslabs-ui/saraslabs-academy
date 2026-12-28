@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>SARASLabs Academy | Admin Workspace</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="SARASLabs Academy home">
+      <img src="assets/saraslabs-logo.svg" alt="SARASLabs logo">
+      <span class="brand-copy"><strong>SARASLabs</strong><small>ACADEMY · ADMIN</small></span>
+    </a>
+    <div class="top-actions">
+      <span class="private-pill"><i></i> Private workspace</span>
+      <a class="public-link" href="portal.html">Open student portal <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="login-wrap" id="loginWrap">
+      <div class="login-intro">
+        <p class="eyebrow">SARASLABS ACADEMY</p>
+        <h1>Welcome back.</h1>
+        <p>Sign in to manage courses, lessons, learning resources and live classes.</p>
+      </div>
+      <form id="adminLogin" class="login-card" autocomplete="on">
+        <div class="login-icon" aria-hidden="true">S</div>
+        <h2>Admin sign in</h2>
+        <p class="subtext">This workspace is restricted to authorised administrators.</p>
+        <label for="adminUsername">Admin username</label>
+        <input id="adminUsername" name="username" type="text" autocomplete="username" placeholder="Enter admin username" required>
+        <label for="adminPassword">Password</label>
+        <input id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required>
+        <button type="submit" class="primary full" id="loginButton">Sign in securely</button>
+        <p id="adminMsg" class="notice" role="status" aria-live="polite"></p>
+        <p class="security-note"><span aria-hidden="true">●</span> Secure administrator access</p>
+      </form>
+    </section>
+
+    <section id="adminArea" class="workspace" hidden>
+      <div class="welcome-row">
+        <div><p class="eyebrow">PRIVATE OWNER WORKSPACE</p><h1>Admin dashboard</h1><p class="subtext">Manage your Academy from one place.</p></div>
+        <button type="button" class="outline" id="adminLogout">Log out</button>
+      </div>
+
+      <div class="stats-grid" aria-label="Dashboard summary">
+        <article class="stat-card"><span>Courses</span><strong id="statCourses">—</strong><small>Created in Academy</small></article>
+        <article class="stat-card"><span>Lessons</span><strong id="statLessons">—</strong><small>Uploaded video lessons</small></article>
+        <article class="stat-card"><span>Live classes</span><strong id="statLives">—</strong><small>Scheduled sessions</small></article>
+        <article class="stat-card"><span>Students</span><strong id="statStudents">—</strong><small>Registered learners</small></article>
+      </div>
+
+      <div class="section-heading"><div><p class="eyebrow">CONTENT MANAGEMENT</p><h2>Courses and learning content</h2></div></div>
+      <div class="dashboard-grid">
+        <form id="courseForm" class="admin-card">
+          <div class="card-heading"><span class="card-icon">01</span><div><h3>Create a course</h3><p>Start a new course draft.</p></div></div>
+          <label>Course title<input name="title" placeholder="e.g. Python Programming – Class 11" required maxlength="180"></label>
+          <label>Description<textarea name="description" placeholder="What will students learn?" rows="4"></textarea></label>
+          <label>Course price (₹)<input name="price" type="number" min="1" max="1000000" step="0.01" value="499" required></label>
+          <label>Course thumbnail <span class="optional">Optional · PNG, JPG or WEBP</span><input name="thumbnail" type="file" accept="image/png,image/jpeg,image/webp"></label>
+          <button type="submit" class="primary">Create course draft</button>
+        </form>
+
+        <form id="lessonForm" class="admin-card">
+          <div class="card-heading"><span class="card-icon">02</span><div><h3>Upload a video lesson</h3><p>Add a lesson to an existing course.</p></div></div>
+          <label>Select course<select name="course_id" id="courseSelect" required><option value="">Create a course first</option></select></label>
+          <label>Lesson title<input name="title" placeholder="Lesson title" required maxlength="180"></label>
+          <label>Lesson position<input name="position" type="number" min="1" value="1" required></label>
+          <label>Video file <span class="optional">MP4, WEBM or MOV</span><input name="video" type="file" accept="video/mp4,video/webm,video/quicktime" required></label>
+          <button type="submit" class="primary">Upload lesson</button>
+        </form>
+
+        <form id="priceForm" class="admin-card">
+          <div class="card-heading"><span class="card-icon">03</span><div><h3>Update course price</h3><p>Change the selling price at any time.</p></div></div>
+          <label>Select course<select id="priceCourse" name="course_id" required><option value="">No courses available</option></select></label>
+          <label>New price (₹)<input name="price" type="number" min="1" max="1000000" step="0.01" placeholder="499" required></label>
+          <button type="submit" class="primary">Save new price</button>
+        </form>
+
+        <form id="resourceForm" class="admin-card">
+          <div class="card-heading"><span class="card-icon">04</span><div><h3>Add a course resource</h3><p>Share notes, practice sets and tests.</p></div></div>
+          <label>Select course<select name="course_id" id="resourceCourse" required><option value="">No courses available</option></select></label>
+          <label>Resource title<input name="title" placeholder="e.g. Chapter 1 Practice Set" required maxlength="180"></label>
+          <label>Resource type<select name="resource_type"><option value="pdf">PDF notes</option><option value="practice_set">Practice set</option><option value="assignment">Assignment</option><option value="answer_key">Answer key / solution</option><option value="mock_test">Online mock test</option><option value="other">Other file</option><option value="link">External link</option></select></label>
+          <label>Upload resource <span class="optional">Optional if adding an external link</span><input name="file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.png,.jpg,.jpeg"></label>
+          <label>External HTTPS link <span class="optional">Optional · Google Forms etc.</span><input name="external_url" type="url" placeholder="https://..."></label>
+          <button type="submit" class="primary">Add resource</button>
+        </form>
+
+        <form id="liveForm" class="admin-card">
+          <div class="card-heading"><span class="card-icon">05</span><div><h3>Schedule a live class</h3><p>Publish a session for enrolled students.</p></div></div>
+          <label>Select course<select name="course_id" id="liveCourseSelect" required><option value="">No courses available</option></select></label>
+          <label>Class title<input name="title" placeholder="e.g. Python doubt-solving session" required maxlength="180"></label>
+          <label>Date and time<input name="starts_at" type="datetime-local" required></label>
+          <label>Google Meet / meeting URL<input name="meeting_url" type="url" placeholder="https://meet.google.com/..." required></label>
+          <label>Student instructions<textarea name="notes" rows="3" placeholder="Optional instructions"></textarea></label>
+          <button type="submit" class="primary">Schedule live class</button>
+        </form>
+
+        <section class="admin-card list-card">
+          <div class="card-heading"><span class="card-icon">06</span><div><h3>Course catalogue</h3><p>Review, publish and manage courses.</p></div></div>
+          <div id="adminCourses" class="record-list"><p class="empty">Sign in to load courses.</p></div>
+        </section>
+
+        <section class="admin-card list-card">
+          <div class="card-heading"><span class="card-icon">07</span><div><h3>Scheduled live classes</h3><p>Upcoming and planned sessions.</p></div></div>
+          <div id="adminLives" class="record-list"><p class="empty">Sign in to load live classes.</p></div>
+        </section>
+      </div>
+      <p id="workspaceMsg" class="workspace-message" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer>© SARASLabs Academy <span>·</span> Code • Create • Innovate</footer>
+  <script src="academy-config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

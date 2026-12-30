@@ -31,3 +31,5 @@ body{background:radial-gradient(ellipse at 80% 0%,#182b52 0,transparent 38%),#08
 .primary{background:linear-gradient(110deg,#3478ed,#8056df);border:0;color:white;border-radius:10px}.outline,.record-actions button{background:#172641;color:#dbe7ff;border:1px solid #34496d;border-radius:9px}
 .section-heading h2{color:#f2f6ff}.record{border-color:#263653;background:#0d192d}.record strong{color:#f3f6ff}.workspace-message{color:#9fc3ff}
 [hidden]{display:none!important}
+
+.table-wrap{overflow:auto;margin-top:18px}.enrollment-table{width:100%;border-collapse:collapse;min-width:720px}.enrollment-table th,.enrollment-table td{text-align:left;padding:13px 12px;border-bottom:1px solid #263653;font-size:13px}.enrollment-table th{color:#9dbbff;font-weight:700}.enrollment-table td{color:#d9e5fb}.stats-grid{margin-bottom:18px}

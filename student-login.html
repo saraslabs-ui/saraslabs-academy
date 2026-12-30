@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SARASLabs Academy Portal</title><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="stylesheet" href="portal.css"></head>
+<body><header><a href="index.html" class="brand">SARASLabs <span>ACADEMY</span></a><nav><a href="index.html">Home</a><a href="admin-login.html">Admin</a></nav></header>
+<main><section class="hero"><p class="eyebrow">LEARN • BUILD • GROW</p><h1>Your classroom.<br><em>Without boundaries.</em></h1><p>Expert-led courses and live classes from SARASLabs.</p><a class="btn" href="#catalog">Explore courses</a></section>
+
+<section id="student" class="panel"><p class="eyebrow">STUDENT SPACE</p><h2>Student login & registration</h2><div class="two"><form id="registerForm"><h3>Create account</h3><input name="name" placeholder="Full name" required minlength="2"><input name="mobile" placeholder="10-digit mobile number" required pattern="[6-9][0-9]{9}"><input name="email" type="email" placeholder="Email address" required autocomplete="email"><input name="password" type="password" placeholder="Password (8+ characters)" required minlength="8"><button>Create account</button></form><form id="loginForm"><h3>Login</h3><input name="mobile" placeholder="Mobile number" required><input name="password" type="password" placeholder="Password" required><button>Login</button></form></div><form id="otpForm" class="inline"><h3>Verify email</h3><input name="email" type="email" placeholder="Registered email address" required><button type="button" id="sendOtp">Send OTP</button><input name="otp" placeholder="Enter OTP" required><button>Verify OTP</button></form><p id="studentMsg" class="msg"></p></section>
+</main><footer>© SARASLabs Academy · Code • Create • Innovate</footer><script src="academy-config.js"></script>
+  <script src="student-login.js"></script></body></html>
+

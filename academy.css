@@ -13,3 +13,61 @@
 @media(max-width:900px){.nav{gap:15px}.hero{grid-template-columns:1fr;gap:5px;padding-top:65px}.hero-copy{max-width:700px}.hero-art{height:420px}.experience-wrap{gap:35px}.resource-panel{padding:38px;gap:25px}.trust-inner{font-size:8px;letter-spacing:.7px}}
 @media(max-width:700px){.header{height:70px}.menu-toggle{display:block}.nav{display:none;position:absolute;top:99px;left:18px;right:18px;z-index:10;padding:18px;background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 20px 45px #1a2c4a1c;align-items:stretch;flex-direction:column;gap:18px}.nav.open{display:flex}.nav .nav-cta{text-align:center}.hero{padding-top:48px;min-height:auto}.hero h1{font-size:46px;letter-spacing:-2.5px}.hero-lead{font-size:14px}.hero-proof{gap:14px}.hero-proof small{font-size:9px}.hero-art{height:360px}.orbit-one{width:350px}.orbit-two{width:320px}.learning-card{padding:20px;min-height:270px}.chip-code{right:0;top:25px}.chip-check{left:0;bottom:25px}.float-chip{padding:9px}.trust-inner{height:auto;min-height:62px;justify-content:center;flex-wrap:wrap;padding:13px 0}.trust-inner span:nth-of-type(n+3),.trust-inner i:nth-of-type(n+2){display:none}.section{padding-top:72px;padding-bottom:72px}.section-heading{grid-template-columns:1fr;gap:13px}.section-heading h2,.experience-copy h2{font-size:38px}.learning-grid{grid-template-columns:1fr}.learning-card p{min-height:0}.experience-section{padding:70px 0}.experience-wrap{grid-template-columns:1fr;gap:30px}.experience-list{padding:4px 17px}.experience-item{gap:10px}.resources{padding-top:70px;padding-bottom:70px}.resource-panel{grid-template-columns:1fr;padding:27px 22px}.resource-copy h2{font-size:36px}.resource-tile.offset{margin-right:0;margin-left:18px}.closing{padding-bottom:55px}.closing-card{padding:38px 25px}.closing-card h2{font-size:37px}.closing-orb{right:-190px}.footer{grid-template-columns:1fr auto}.footer>p{display:none}.footer-links{grid-column:1/-1;justify-content:flex-start;flex-wrap:wrap}.copyright{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* SARASLABS HOMEPAGE MOTION UPDATE */
+.button-student {
+  color: #fff;
+  background: linear-gradient(110deg,#174ed1,#7942d6,#2563eb);
+  background-size: 200% 200%;
+  box-shadow: 0 12px 28px #5548d64a, inset 0 1px 0 #ffffff45;
+  animation: studentButtonGlow 3.5s ease-in-out infinite;
+}
+.button-student span { font-size: 17px; transition: transform .2s ease; }
+.button-student:hover { background-position: 100% 50%; box-shadow: 0 16px 34px #5548d65c; }
+.button-student:hover span { transform: translate(3px,-3px); }
+
+.hero-copy { animation: academyFadeUp .85s ease both; }
+.hero-art { animation: academyFadeScale 1s .12s ease both; }
+.art-glow { animation: academyGlow 5s ease-in-out infinite alternate; }
+.orbit-one { animation: academyOrbit 24s linear infinite; }
+.orbit-two { animation: academyOrbit 30s linear infinite reverse; }
+.chip-code { animation: academyFloat 4.5s ease-in-out infinite; }
+.chip-check { animation: academyFloat 5.2s ease-in-out infinite reverse; }
+.art-spark { animation: academySpark 3s ease-in-out infinite alternate; }
+.learning-grid .learning-card { animation: academyFadeUp .7s ease both; }
+.learning-grid .learning-card:nth-child(2) { animation-delay: .12s; }
+.learning-grid .learning-card:nth-child(3) { animation-delay: .24s; }
+.closing-orb { animation: academyGlow 6s ease-in-out infinite alternate; }
+
+@keyframes academyFadeUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes academyFadeScale {
+  from { opacity: 0; transform: scale(.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes academyFloat {
+  0%,100% { translate: 0 0; }
+  50% { translate: 0 -12px; }
+}
+@keyframes academyOrbit { to { rotate: 360deg; } }
+@keyframes academyGlow {
+  from { opacity: .65; scale: .96; }
+  to { opacity: 1; scale: 1.05; }
+}
+@keyframes academySpark {
+  from { opacity: .45; transform: scale(.8) rotate(-12deg); }
+  to { opacity: 1; transform: scale(1.15) rotate(12deg); }
+}
+@keyframes studentButtonGlow {
+  0%,100% { box-shadow: 0 12px 28px #5548d64a, inset 0 1px 0 #ffffff45; }
+  50% { box-shadow: 0 15px 34px #5548d675, inset 0 1px 0 #ffffff45; }
+}
+.button:focus-visible { outline: 3px solid #9b8af5; outline-offset: 4px; }
+
+@media(prefers-reduced-motion:reduce) {
+  .hero-copy,.hero-art,.art-glow,.orbit-one,.orbit-two,
+  .chip-code,.chip-check,.art-spark,.learning-grid .learning-card,
+  .closing-orb,.button-student { animation: none !important; }
+}

@@ -73,48 +73,36 @@ function renderLives(lives) {
   $("#adminLives").innerHTML = lives.length ? lives.map(l => `<article class="record"><strong>${escapeHtml(l.title)}</strong><div class="record-meta">${escapeHtml(l.course_title || "Course")} · ${escapeHtml(new Date(l.starts_at).toLocaleString("en-IN"))}</div><div class="record-actions"><a class="public-link" href="${escapeHtml(l.meeting_url)}" target="_blank" rel="noopener">Meeting link ↗</a></div></article>`).join("") : '<p class="empty">No live classes scheduled yet.</p>';
 }
 async function loadDashboard() {
-  const [courses, lives, overview] = await Promise.all([
+  const [courses, lives, overview, students] = await Promise.all([
     api("/admin/courses", {headers:authHeaders()}),
     api("/admin/live-classes", {headers:authHeaders()}),
-    api("/admin/overview", {headers:authHeaders()})
+    api("/admin/overview", {headers:authHeaders()}),
+    api("/admin/students", {headers:authHeaders()})
   ]);
   fillCourseSelects(courses);
   renderCourses(courses);
   renderLives(lives);
-  $("#statCourses").textContent = courses.length;
-  $("#statLessons").textContent = courses.reduce((n,c) => n + (Array.isArray(c.lessons) ? c.lessons.length : (c.lesson_count || 0)), 0);
-  $("#statLives").textContent = overview.counts?.live_classes ?? lives.length;
-  $("#statLessons").textContent = overview.counts?.lessons ?? $("#statLessons").textContent;
-  $("#adminEnrollments").innerHTML = (overview.recent_enrollments || []).length ? overview.recent_enrollments.map(e => `<article class="record"><strong>${escapeHtml(e.student_name)}</strong><div class="record-meta">${escapeHtml(e.email)} · ${escapeHtml(e.course_title)}</div><div class="record-meta">${escapeHtml(e.created_at)} · ${e.payment_id ? "Payment recorded" : "Enrollment record"}</div></article>`).join("") : '<p class="empty">No enrolments recorded yet.</p>';
-  const overview = await api("/admin/overview", {headers:authHeaders()});
   const counts = overview.counts || {};
-  $("#statStudents").textContent = counts.students ?? "—";
+  $("#statStudents").textContent = counts.students ?? students.length;
   $("#statCourses").textContent = counts.courses ?? courses.length;
-  $("#statLessons").textContent = counts.lessons ?? "—";
+  $("#statLessons").textContent = counts.lessons ?? courses.reduce((n,c) => n + (Array.isArray(c.lessons) ? c.lessons.length : (c.lesson_count || 0)), 0);
   $("#statLives").textContent = counts.live_classes ?? lives.length;
-  $("#statEnrollments").textContent = counts.enrollments ?? "—";
+  $("#statEnrollments").textContent = counts.enrollments ?? (overview.recent_enrollments || []).length;
+  const studentRows = students || [];
+  $("#adminStudents").innerHTML = studentRows.length ? studentRows.map(s =>
+    `<article class="record"><strong>${escapeHtml(s.name)}</strong><div class="record-meta">${escapeHtml(s.email || "Email not added")} · ${escapeHtml(s.mobile || "")}</div><div class="record-meta">${s.verified ? "Verified" : "Not verified"} · Joined ${escapeHtml(s.joined || "—")}</div></article>`
+  ).join("") : '<p class="empty">No registered students yet.</p>';
   const rows = overview.recent_enrollments || [];
-  $("#adminEnrollments").innerHTML = rows.length ? rows.map(x =>
+  const markup = rows.length ? rows.map(x =>
     `<tr><td>${escapeHtml(x.student_name)}</td><td>${escapeHtml(x.email || "—")}</td><td>${escapeHtml(x.course_title)}</td><td>${escapeHtml(x.payment_id || "—")}</td><td>${escapeHtml(x.created_at)}</td></tr>`
   ).join("") : '<tr><td colspan="5">No enrollments recorded yet.</td></tr>';
+  const tableBody = $("#adminEnrollments");
+  if (tableBody && tableBody.tagName === "TBODY") tableBody.innerHTML = markup;
+  const recentList = $("#adminRecentEnrollments");
+  if (recentList) recentList.innerHTML = rows.length ? rows.map(x =>
+    `<article class="record"><strong>${escapeHtml(x.student_name)}</strong><div class="record-meta">${escapeHtml(x.email || "—")} · ${escapeHtml(x.course_title)}</div><div class="record-meta">${escapeHtml(x.payment_id || "No payment reference")} · ${escapeHtml(x.created_at)}</div></article>`
+  ).join("") : '<p class="empty">No enrolments recorded yet.</p>';
 }
-$("#adminLogin").addEventListener("submit", async event => {
-  event.preventDefault();
-  if (busy) return;
-  const button = $("#loginButton"); busy = true; setBusy(button,true,"Signing in…"); message("");
-  try {
-    const credentials = Object.fromEntries(formData(event.currentTarget).entries());
-    const data = await api("/admin/login", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(credentials)});
-    if (!data.access_token) throw new Error("Login response did not contain an access token.");
-    sessionStorage.setItem(TOKEN_KEY,data.access_token);
-    showWorkspace();
-    await loadDashboard();
-    workspaceMessage("Signed in successfully. Admin workspace is ready.");
-  } catch (error) {
-    sessionStorage.removeItem(TOKEN_KEY);
-    message(error.message,"error");
-  } finally { busy = false; setBusy(button,false); }
-});
 $("#adminLogout").addEventListener("click", () => logout());
 $("#courseForm").addEventListener("submit", async event => {
   event.preventDefault(); const form=event.currentTarget, button=form.querySelector("button");

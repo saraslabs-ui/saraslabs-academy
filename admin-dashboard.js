@@ -172,5 +172,5 @@ $("#adminCourses").addEventListener("click", async event => {
 });
 // Dashboard is a separate authenticated page.
 if (!token()) location.replace("admin-login.html");
-else { showWorkspace(); loadDashboard().catch(error => workspaceMessage(error.message)); }
+else { showWorkspace(); loadPaymentHistory(); loadDashboard().catch(error => workspaceMessage(error.message)); }
 })();

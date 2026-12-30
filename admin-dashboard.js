@@ -1,0 +1,153 @@
+(() => {
+"use strict";
+const API_BASE = window.SARAS_ACADEMY_API_BASE || "http://127.0.0.1:8000";
+const TOKEN_KEY = "saras_academy_admin_token";
+const $ = (selector) => document.querySelector(selector);
+const adminArea = $("#adminArea");
+let busy = false;
+
+function message(text, kind = "info") {
+  const el = $("#adminMsg");
+  el.textContent = text || "";
+  el.dataset.kind = kind;
+}
+function workspaceMessage(text) {
+  $("#workspaceMsg").textContent = text || "";
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function token() { return sessionStorage.getItem(TOKEN_KEY); }
+function authHeaders(extra = {}) {
+  return {...extra, Authorization: `Bearer ${token()}`};
+}
+async function api(path, options = {}) {
+  let response;
+  try {
+    response = await fetch(API_BASE + path, options);
+  } catch {
+    throw new Error(`Cannot connect to Academy API at ${API_BASE}. Start the backend server and try again.`);
+  }
+  let data = {};
+  try { data = await response.json(); } catch {}
+  if (!response.ok) {
+    if (response.status === 401) logout("Your admin session has expired. Please sign in again.");
+    throw new Error(data.detail || data.message || `Request failed (${response.status}).`);
+  }
+  return data;
+}
+function formData(form) { return new FormData(form); }
+function setBusy(button, value, label) {
+  if (!button) return;
+  button.disabled = value;
+  if (value) { button.dataset.original = button.textContent; button.textContent = label || "Please wait…"; }
+  else if (button.dataset.original) { button.textContent = button.dataset.original; delete button.dataset.original; }
+}
+function showWorkspace() { adminArea.hidden = false; }
+function logout(text = "You have been logged out.") {
+  sessionStorage.removeItem(TOKEN_KEY);
+  adminArea.hidden = true;
+  location.replace("admin-login.html");
+}
+function fillCourseSelects(courses) {
+  const html = courses.length
+    ? '<option value="">Select a course</option>' + courses.map(c => `<option value="${c.id}">${escapeHtml(c.title)}</option>`).join("")
+    : '<option value="">No courses available</option>';
+  ["#courseSelect","#priceCourse","#resourceCourse","#liveCourseSelect"].forEach(id => { $(id).innerHTML = html; });
+}
+function renderCourses(courses) {
+  const host = $("#adminCourses");
+  if (!courses.length) { host.innerHTML = '<p class="empty">No courses created yet. Use “Create a course” to begin.</p>'; return; }
+  host.innerHTML = courses.map(c => {
+    const count = Array.isArray(c.lessons) ? c.lessons.length : (c.lesson_count || 0);
+    return `<article class="record"><strong>${escapeHtml(c.title)}</strong>
+      <div class="record-meta">₹${Number(c.price || 0).toLocaleString("en-IN")} · ${count} lesson(s) · ${c.published ? "Published" : "Draft"}</div>
+      <div class="record-actions">
+        <button type="button" data-action="publish" data-id="${c.id}">${c.published ? "Republish" : "Publish"}</button>
+        <button type="button" class="soft" data-action="resources" data-id="${c.id}">View resources</button>
+        <button type="button" class="soft" data-action="delete-course" data-id="${c.id}">Delete</button>
+      </div><div id="resources-${c.id}"></div></article>`;
+  }).join("");
+}
+function renderLives(lives) {
+  $("#adminLives").innerHTML = lives.length ? lives.map(l => `<article class="record"><strong>${escapeHtml(l.title)}</strong><div class="record-meta">${escapeHtml(l.course_title || "Course")} · ${escapeHtml(new Date(l.starts_at).toLocaleString("en-IN"))}</div><div class="record-actions"><a class="public-link" href="${escapeHtml(l.meeting_url)}" target="_blank" rel="noopener">Meeting link ↗</a></div></article>`).join("") : '<p class="empty">No live classes scheduled yet.</p>';
+}
+async function loadDashboard() {
+  const [courses, lives] = await Promise.all([
+    api("/admin/courses", {headers:authHeaders()}),
+    api("/admin/live-classes", {headers:authHeaders()})
+  ]);
+  fillCourseSelects(courses);
+  renderCourses(courses);
+  renderLives(lives);
+  $("#statCourses").textContent = courses.length;
+  $("#statLessons").textContent = courses.reduce((n,c) => n + (Array.isArray(c.lessons) ? c.lessons.length : (c.lesson_count || 0)), 0);
+  $("#statLives").textContent = lives.length;
+  try {
+    const students = await api("/admin/students", {headers:authHeaders()});
+    $("#statStudents").textContent = students.length;
+  } catch { $("#statStudents").textContent = "—"; }
+}
+$("#adminLogin").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (busy) return;
+  const button = $("#loginButton"); busy = true; setBusy(button,true,"Signing in…"); message("");
+  try {
+    const credentials = Object.fromEntries(formData(event.currentTarget).entries());
+    const data = await api("/admin/login", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(credentials)});
+    if (!data.access_token) throw new Error("Login response did not contain an access token.");
+    sessionStorage.setItem(TOKEN_KEY,data.access_token);
+    showWorkspace();
+    await loadDashboard();
+    workspaceMessage("Signed in successfully. Admin workspace is ready.");
+  } catch (error) {
+    sessionStorage.removeItem(TOKEN_KEY);
+    message(error.message,"error");
+  } finally { busy = false; setBusy(button,false); }
+});
+$("#adminLogout").addEventListener("click", () => logout());
+$("#courseForm").addEventListener("submit", async event => {
+  event.preventDefault(); const form=event.currentTarget, button=form.querySelector("button");
+  setBusy(button,true,"Creating…");
+  try { const result=await api("/admin/courses",{method:"POST",headers:authHeaders(),body:formData(form)}); form.reset(); await loadDashboard(); workspaceMessage(result.message || "Course draft created."); }
+  catch(e){workspaceMessage(e.message);} finally{setBusy(button,false);}
+});
+$("#lessonForm").addEventListener("submit", async event => {
+  event.preventDefault(); const form=event.currentTarget, button=form.querySelector("button"), id=form.elements.course_id.value;
+  if(!id){workspaceMessage("Select a course first.");return;} setBusy(button,true,"Uploading…");
+  try{await api(`/admin/courses/${id}/lessons`,{method:"POST",headers:authHeaders(),body:formData(form)});form.reset();await loadDashboard();workspaceMessage("Video lesson uploaded.");}
+  catch(e){workspaceMessage(e.message);}finally{setBusy(button,false);}
+});
+$("#priceForm").addEventListener("submit", async event => {
+  event.preventDefault();const form=event.currentTarget,button=form.querySelector("button"),id=form.elements.course_id.value;
+  setBusy(button,true,"Saving…");
+  try{const price=Number(form.elements.price.value);const result=await api(`/admin/courses/${id}/price`,{method:"PATCH",headers:authHeaders({"Content-Type":"application/json"}),body:JSON.stringify({price})});await loadDashboard();workspaceMessage(`Course price updated to ₹${result.price ?? price}.`);}
+  catch(e){workspaceMessage(e.message);}finally{setBusy(button,false);}
+});
+$("#resourceForm").addEventListener("submit", async event => {
+  event.preventDefault();const form=event.currentTarget,button=form.querySelector("button"),id=form.elements.course_id.value;
+  if(!form.elements.file.files.length && !form.elements.external_url.value.trim()){workspaceMessage("Choose a resource file or enter an HTTPS link.");return;}
+  setBusy(button,true,"Adding…");
+  try{await api(`/admin/courses/${id}/resources`,{method:"POST",headers:authHeaders(),body:formData(form)});form.reset();await loadDashboard();workspaceMessage("Course resource added.");}
+  catch(e){workspaceMessage(e.message);}finally{setBusy(button,false);}
+});
+$("#liveForm").addEventListener("submit", async event => {
+  event.preventDefault();const form=event.currentTarget,button=form.querySelector("button"),data=Object.fromEntries(formData(form).entries());
+  setBusy(button,true,"Scheduling…");
+  try{data.starts_at=new Date(data.starts_at).toISOString();await api("/admin/live-classes",{method:"POST",headers:authHeaders({"Content-Type":"application/json"}),body:JSON.stringify(data)});form.reset();await loadDashboard();workspaceMessage("Live class scheduled.");}
+  catch(e){workspaceMessage(e.message);}finally{setBusy(button,false);}
+});
+$("#adminCourses").addEventListener("click", async event => {
+  const button=event.target.closest("button[data-action]");if(!button)return;
+  const id=button.dataset.id, action=button.dataset.action;
+  try{
+    if(action==="publish"){const d=await api(`/admin/courses/${id}/publish`,{method:"PATCH",headers:authHeaders()});workspaceMessage(d.message || "Course published.");await loadDashboard();}
+    if(action==="resources"){const rows=await api(`/admin/courses/${id}/resources`,{headers:authHeaders()});const host=$(`#resources-${id}`);host.innerHTML=rows.length?rows.map(r=>`<div class="record-meta">${escapeHtml(r.title)} · ${escapeHtml(r.resource_type)} <button type="button" class="soft" data-action="delete-resource" data-id="${r.id}">Delete</button></div>`).join(""):'<p class="empty">No resources added.</p>';}
+    if(action==="delete-course" && confirm("Delete this course and its related content?")){await api(`/admin/courses/${id}`,{method:"DELETE",headers:authHeaders()});workspaceMessage("Course deleted.");await loadDashboard();}
+    if(action==="delete-resource"){if(!confirm("Delete this resource?"))return;await api(`/admin/resources/${id}`,{method:"DELETE",headers:authHeaders()});workspaceMessage("Resource deleted.");await loadDashboard();}
+  }catch(e){workspaceMessage(e.message);}
+});
+// Dashboard is a separate authenticated page.
+if (!token()) location.replace("admin-login.html");
+else { showWorkspace(); loadDashboard().catch(error => workspaceMessage(error.message)); }
+})();

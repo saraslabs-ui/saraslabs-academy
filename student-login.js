@@ -1,0 +1,10 @@
+(() => {
+"use strict";
+const API_BASE=window.SARAS_ACADEMY_API_BASE||"http://127.0.0.1:8000", KEY="saras_academy_student_token";
+const $=s=>document.querySelector(s), msg=t=>$("#studentMsg").textContent=t;
+async function api(path,opts={}){let r;try{r=await fetch(API_BASE+path,opts)}catch{throw Error("Cannot connect to Academy API.")}const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.detail||d.message||"Request failed.");return d}
+$("#registerForm").onsubmit=async e=>{e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));const r=await api("/auth/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});$("#otpForm [name=email]").value=d.email;msg(r.message||"Registration saved. Request your OTP.");}catch(x){msg(x.message)}};
+$("#sendOtp").onclick=async()=>{const email=$("#otpForm [name=email]").value.trim();if(!email)return msg("Enter your registered email.");try{const r=await api("/auth/request-otp",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})});msg(r.message||"OTP sent.");}catch(x){msg(x.message)}};
+$("#otpForm").onsubmit=async e=>{e.preventDefault();try{const d=await api("/auth/verify-otp",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});if(d.access_token){sessionStorage.setItem(KEY,d.access_token);location.replace("student-dashboard.html")}else msg(d.message||"Email verified. Please log in.")}catch(x){msg(x.message)}};
+$("#loginForm").onsubmit=async e=>{e.preventDefault();try{const d=await api("/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});sessionStorage.setItem(KEY,d.access_token);location.replace("student-dashboard.html")}catch(x){msg(x.message)}};
+})();

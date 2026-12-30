@@ -72,6 +72,29 @@ function renderCourses(courses) {
 function renderLives(lives) {
   $("#adminLives").innerHTML = lives.length ? lives.map(l => `<article class="record"><strong>${escapeHtml(l.title)}</strong><div class="record-meta">${escapeHtml(l.course_title || "Course")} · ${escapeHtml(new Date(l.starts_at).toLocaleString("en-IN"))}</div><div class="record-actions"><a class="public-link" href="${escapeHtml(l.meeting_url)}" target="_blank" rel="noopener">Meeting link ↗</a></div></article>`).join("") : '<p class="empty">No live classes scheduled yet.</p>';
 }
+function renderPayments(payments) {
+  const host=$("#adminPayments");
+  if(!host) return;
+  if(!payments.length) {
+    host.innerHTML='<tr><td colspan="7">No verified course payments found.</td></tr>';
+    return;
+  }
+  host.innerHTML=payments.map(p=>{
+    const amount=p.amount_paise==null?"—":"₹"+(Number(p.amount_paise)/100).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+    const timestamp=Number(p.paid_at);
+    const paidAt=Number.isFinite(timestamp)&&timestamp>1000000000
+      ?new Date(timestamp*1000).toLocaleString("en-IN")
+      :escapeHtml(p.paid_at||"—");
+    return '<tr><td>'+escapeHtml(p.student_name)+'<small>'+escapeHtml(p.email||p.mobile||"")+'</small></td><td>'+escapeHtml(p.course_title)+'</td><td>'+amount+'</td><td>'+escapeHtml(String(p.method||"—").toUpperCase())+'</td><td>'+escapeHtml(p.payment_id||"—")+'</td><td>'+escapeHtml(p.status||"Unknown")+'</td><td>'+paidAt+'</td></tr>';
+  }).join("");
+}
+async function loadPaymentHistory() {
+  const host=$("#adminPayments");
+  if(!host) return;
+  host.innerHTML='<tr><td colspan="7">Loading payment records…</td></tr>';
+  try { renderPayments(await api("/admin/payments",{headers:authHeaders()})); }
+  catch(error) { host.innerHTML='<tr><td colspan="7">'+escapeHtml(error.message)+'</td></tr>'; }
+}
 async function loadDashboard() {
   const [courses, lives, overview, students] = await Promise.all([
     api("/admin/courses", {headers:authHeaders()}),
@@ -102,8 +125,10 @@ async function loadDashboard() {
   if (recentList) recentList.innerHTML = rows.length ? rows.map(x =>
     `<article class="record"><strong>${escapeHtml(x.student_name)}</strong><div class="record-meta">${escapeHtml(x.email || "—")} · ${escapeHtml(x.course_title)}</div><div class="record-meta">${escapeHtml(x.payment_id || "No payment reference")} · ${escapeHtml(x.created_at)}</div></article>`
   ).join("") : '<p class="empty">No enrolments recorded yet.</p>';
+  await loadPaymentHistory();
 }
 $("#adminLogout").addEventListener("click", () => logout());
+$("#refreshPayments")?.addEventListener("click", loadPaymentHistory);
 $("#courseForm").addEventListener("submit", async event => {
   event.preventDefault(); const form=event.currentTarget, button=form.querySelector("button");
   setBusy(button,true,"Creating…");

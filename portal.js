@@ -1,4 +1,4 @@
-﻿// API URL is shared with admin.html through academy-config.js.
+// API URL is shared with admin.html through academy-config.js.
 const API_BASE = window.SARAS_ACADEMY_API_BASE || "https://YOUR-ACADEMY-API-URL";
 const $ = s => document.querySelector(s);
 const studentTokenKey = "saras_academy_student_token";
@@ -20,7 +20,7 @@ async function loadCatalog() {
   try {
     const courses = await api("/courses");
     $("#catalogList").innerHTML = courses.length ? courses.map(c =>
-      `<article class="course"><h3>${esc(c.title)}</h3><p>${esc(c.description || "Self-paced course with lessons.")}</p><span class="price">â‚¹${Number(c.price).toLocaleString("en-IN")}</span><p>${c.lesson_count} video lessons</p><button type="button" onclick="buyCourse(${c.id})">Buy course Â· â‚¹${Number(c.price).toLocaleString("en-IN")}</button></article>`
+      `<article class="course"><h3>${esc(c.title)}</h3><p>${esc(c.description || "Self-paced course with lessons.")}</p><span class="price">â‚¹${Number(c.price).toLocaleString("en-IN")}</span><p>${c.lesson_count} video lessons</p><button type="button" onclick="buyCourse(${c.id})">Buy course &middot; â‚¹${Number(c.price).toLocaleString("en-IN")}</button></article>`
     ).join("") : '<p class="muted">Courses will appear here soon.</p>';
   } catch (e) { $("#catalogList").innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
 }
@@ -146,14 +146,14 @@ async function loadStudent() {
       api("/student/live-classes",{headers:headers()})
     ]);
     $("#myCourses").innerHTML = courses.map(c => `<div class="item"><strong>${esc(c.title)}</strong>
-      ${(c.resources || []).map(r => `<p>ðŸ“Ž ${esc(r.title)} Â· ${
+      ${(c.resources || []).map(r => `<p>ðŸ“Ž ${esc(r.title)} &middot; ${
         r.download_url.startsWith("/resources/")
           ? `<button type="button" onclick="downloadResource(${r.id},'${esc(r.title).replace(/'/g,"&#39;")}')">Download / open</button>`
           : `<a target="_blank" rel="noopener" href="${esc(r.download_url)}">Open resource</a>`
       }</p>`).join("")}
       ${(c.lessons || []).map(l => `<p><button type="button" onclick="playLesson(${l.id},'${esc(l.title).replace(/'/g,"&#39;")}')">Play: ${esc(l.title)}</button></p>`).join("")}
       </div>`).join("") || '<p class="muted">No courses unlocked yet.</p>';
-    $("#myLives").innerHTML = lives.map(l => `<div class="item"><strong>${esc(l.title)}</strong> Â· ${esc(l.starts_at)} <a target="_blank" rel="noopener" href="${esc(l.meeting_url)}">Join class</a></div>`).join("") || '<p class="muted">No upcoming live classes.</p>';
+    $("#myLives").innerHTML = lives.map(l => `<div class="item"><strong>${esc(l.title)}</strong> &middot; ${esc(l.starts_at)} <a target="_blank" rel="noopener" href="${esc(l.meeting_url)}">Join class</a></div>`).join("") || '<p class="muted">No upcoming live classes.</p>';
   } catch (e) {
     sessionStorage.removeItem(studentTokenKey);
     $("#studentArea").hidden = true;

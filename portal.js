@@ -20,7 +20,7 @@ async function loadCatalog() {
   try {
     const courses = await api("/courses");
     $("#catalogList").innerHTML = courses.length ? courses.map(c =>
-      `<article class="course"><h3>${esc(c.title)}</h3><p>${esc(c.description || "Self-paced course with lessons.")}</p><span class="price">â‚¹${Number(c.price).toLocaleString("en-IN")}</span><p>${c.lesson_count} video lessons</p><button type="button" onclick="buyCourse(${c.id})">Buy course &middot; â‚¹${Number(c.price).toLocaleString("en-IN")}</button></article>`
+      `<article class="course"><h3>${esc(c.title)}</h3><p>${esc(c.description || "Self-paced course with lessons.")}</p><span class="price">&#8377;umber(c.price).toLocaleString("en-IN")}</span><p>${c.lesson_count} video lessons</p><button type="button" onclick="buyCourse(${c.id})">Buy course &middot; &#8377;umber(c.price).toLocaleString("en-IN")}</button></article>`
     ).join("") : '<p class="muted">Courses will appear here soon.</p>';
   } catch (e) { $("#catalogList").innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
 }
@@ -146,7 +146,7 @@ async function loadStudent() {
       api("/student/live-classes",{headers:headers()})
     ]);
     $("#myCourses").innerHTML = courses.map(c => `<div class="item"><strong>${esc(c.title)}</strong>
-      ${(c.resources || []).map(r => `<p>ðŸ“Ž ${esc(r.title)} &middot; ${
+      ${(c.resources || []).map(r => `<p>&#128206; ${esc(r.title)} &middot; ${
         r.download_url.startsWith("/resources/")
           ? `<button type="button" onclick="downloadResource(${r.id},'${esc(r.title).replace(/'/g,"&#39;")}')">Download / open</button>`
           : `<a target="_blank" rel="noopener" href="${esc(r.download_url)}">Open resource</a>`

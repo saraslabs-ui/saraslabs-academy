@@ -71,3 +71,47 @@
   .chip-code,.chip-check,.art-spark,.learning-grid .learning-card,
   .closing-orb,.button-student { animation: none !important; }
 }
+
+/* SARASLABS REGISTRATION CTA */
+.button-register {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 62px;
+  padding: 17px 34px;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: .2px;
+  background: linear-gradient(110deg,#174ed1,#7942d6,#2563eb);
+  background-size: 220% 220%;
+  border: 1px solid #ffffff40;
+  border-radius: 16px;
+  box-shadow: 0 14px 34px #5548d65c, inset 0 1px 0 #ffffff55;
+  animation: registrationPulse 3s ease-in-out infinite;
+  transition: transform .25s ease, background-position .35s ease, box-shadow .25s ease;
+}
+.button-register span {
+  font-size: 22px;
+  transition: transform .25s ease;
+}
+.button-register:hover {
+  transform: translateY(-4px) scale(1.025);
+  background-position: 100% 50%;
+  box-shadow: 0 19px 42px #5548d680;
+}
+.button-register:hover span {
+  transform: translate(4px,-4px);
+}
+.button-register:focus-visible {
+  outline: 3px solid #9b8af5;
+  outline-offset: 5px;
+}
+@keyframes registrationPulse {
+  0%,100% { box-shadow: 0 14px 34px #5548d65c, inset 0 1px 0 #ffffff55; }
+  50% { box-shadow: 0 18px 42px #5548d680, inset 0 1px 0 #ffffff55; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .button-register { animation: none; }
+}

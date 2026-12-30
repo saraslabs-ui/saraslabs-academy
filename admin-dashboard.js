@@ -83,10 +83,17 @@ async function loadDashboard() {
   $("#statCourses").textContent = courses.length;
   $("#statLessons").textContent = courses.reduce((n,c) => n + (Array.isArray(c.lessons) ? c.lessons.length : (c.lesson_count || 0)), 0);
   $("#statLives").textContent = lives.length;
-  try {
-    const students = await api("/admin/students", {headers:authHeaders()});
-    $("#statStudents").textContent = students.length;
-  } catch { $("#statStudents").textContent = "—"; }
+  const overview = await api("/admin/overview", {headers:authHeaders()});
+  const counts = overview.counts || {};
+  $("#statStudents").textContent = counts.students ?? "—";
+  $("#statCourses").textContent = counts.courses ?? courses.length;
+  $("#statLessons").textContent = counts.lessons ?? "—";
+  $("#statLives").textContent = counts.live_classes ?? lives.length;
+  $("#statEnrollments").textContent = counts.enrollments ?? "—";
+  const rows = overview.recent_enrollments || [];
+  $("#adminEnrollments").innerHTML = rows.length ? rows.map(x =>
+    `<tr><td>${escapeHtml(x.student_name)}</td><td>${escapeHtml(x.email || "—")}</td><td>${escapeHtml(x.course_title)}</td><td>${escapeHtml(x.payment_id || "—")}</td><td>${escapeHtml(x.created_at)}</td></tr>`
+  ).join("") : '<tr><td colspan="5">No enrollments recorded yet.</td></tr>';
 }
 $("#adminLogin").addEventListener("submit", async event => {
   event.preventDefault();

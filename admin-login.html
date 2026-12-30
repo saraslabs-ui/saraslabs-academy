@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>SARASLabs Academy | Admin Workspace</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="index.html"><img src="assets/saraslabs-logo.svg" alt="SARASLabs logo"><span class="brand-copy"><strong>SARASLabs</strong><small>ACADEMY · ADMIN</small></span></a><div class="top-actions"><span class="private-pill"><i></i> Secure access</span><a class="public-link" href="student-login.html">Student portal ↗</a></div></header>
+  <main class="page"><section class="login-wrap" id="loginWrap">
+      <div class="login-intro">
+        <p class="eyebrow">SARASLABS ACADEMY</p>
+        <h1>Welcome back.</h1>
+        <p>Sign in to manage courses, lessons, learning resources and live classes.</p>
+      </div>
+      <form id="adminLogin" class="login-card" autocomplete="on">
+        <div class="login-icon" aria-hidden="true">S</div>
+        <h2>Admin sign in</h2>
+        <p class="subtext">This workspace is restricted to authorised administrators.</p>
+        <label for="adminUsername">Admin username</label>
+        <input id="adminUsername" name="username" type="text" autocomplete="username" placeholder="Enter admin username" required>
+        <label for="adminPassword">Password</label>
+        <input id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required>
+        <button type="submit" class="primary full" id="loginButton">Sign in securely</button>
+        <p id="adminMsg" class="notice" role="status" aria-live="polite"></p>
+        <p class="security-note"><span aria-hidden="true">●</span> Secure administrator access</p>
+      </form>
+    </section></main>  <footer>© SARASLabs Academy <span>·</span> Code • Create • Innovate</footer>
+  <script src="academy-config.js"></script><script src="admin-login.js"></script></body></html>

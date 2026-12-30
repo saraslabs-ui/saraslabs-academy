@@ -73,16 +73,19 @@ function renderLives(lives) {
   $("#adminLives").innerHTML = lives.length ? lives.map(l => `<article class="record"><strong>${escapeHtml(l.title)}</strong><div class="record-meta">${escapeHtml(l.course_title || "Course")} · ${escapeHtml(new Date(l.starts_at).toLocaleString("en-IN"))}</div><div class="record-actions"><a class="public-link" href="${escapeHtml(l.meeting_url)}" target="_blank" rel="noopener">Meeting link ↗</a></div></article>`).join("") : '<p class="empty">No live classes scheduled yet.</p>';
 }
 async function loadDashboard() {
-  const [courses, lives] = await Promise.all([
+  const [courses, lives, overview] = await Promise.all([
     api("/admin/courses", {headers:authHeaders()}),
-    api("/admin/live-classes", {headers:authHeaders()})
+    api("/admin/live-classes", {headers:authHeaders()}),
+    api("/admin/overview", {headers:authHeaders()})
   ]);
   fillCourseSelects(courses);
   renderCourses(courses);
   renderLives(lives);
   $("#statCourses").textContent = courses.length;
   $("#statLessons").textContent = courses.reduce((n,c) => n + (Array.isArray(c.lessons) ? c.lessons.length : (c.lesson_count || 0)), 0);
-  $("#statLives").textContent = lives.length;
+  $("#statLives").textContent = overview.counts?.live_classes ?? lives.length;
+  $("#statLessons").textContent = overview.counts?.lessons ?? $("#statLessons").textContent;
+  $("#adminEnrollments").innerHTML = (overview.recent_enrollments || []).length ? overview.recent_enrollments.map(e => `<article class="record"><strong>${escapeHtml(e.student_name)}</strong><div class="record-meta">${escapeHtml(e.email)} · ${escapeHtml(e.course_title)}</div><div class="record-meta">${escapeHtml(e.created_at)} · ${e.payment_id ? "Payment recorded" : "Enrollment record"}</div></article>`).join("") : '<p class="empty">No enrolments recorded yet.</p>';
   const overview = await api("/admin/overview", {headers:authHeaders()});
   const counts = overview.counts || {};
   $("#statStudents").textContent = counts.students ?? "—";

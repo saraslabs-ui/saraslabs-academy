@@ -84,6 +84,7 @@
             <label>Promo code<input name="code" placeholder="WELCOME10" minlength="3" maxlength="40" required></label>
             <label>Discount type<select name="discount_type"><option value="percent">Percentage (%)</option><option value="fixed">Fixed amount (₹)</option></select></label>
             <label>Discount value<input name="discount_value" type="number" min="1" max="100" step="1" required></label>
+            <label>Applicable courses <span class="optional">Select one or more courses · required</span><select name="allowed_course_ids" id="promoCourseIds" multiple size="5" required></select></label>
             <label>Expiry date <span class="optional">Optional</span><input name="expires_at" type="date"></label>
             <label>Maximum successful uses <span class="optional">Optional</span><input name="usage_limit" type="number" min="1" step="1"></label>
             <button type="submit" class="primary">Create promo code</button>

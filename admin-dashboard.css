@@ -58,3 +58,15 @@ body{background:linear-gradient(180deg,#f4f7fc 0%,#f8faff 55%,#eef3fa 100%);colo
 .enrollment-table td{color:#263750}
 .card-icon{background:#edf3ff;color:#326ee8}
 .login-card{background:#fff}
+
+
+/* Upload progress and dismissible status messages */
+.upload-progress{margin:14px 0;padding:13px 15px;border:1px solid #dce6f6;border-radius:12px;background:#f5f8ff}
+.upload-progress-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;color:#425573;font-size:12px;font-weight:700}
+.upload-progress-head strong{color:#315fd0;font-variant-numeric:tabular-nums;font-size:14px}
+.upload-progress progress{display:block;width:100%;height:9px;overflow:hidden;border:0;border-radius:20px;accent-color:#356ce4}
+.workspace-message{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 15px;border-radius:12px}
+.workspace-message[hidden]{display:none!important}
+.workspace-message-text{flex:1;min-width:0}
+.message-close{flex:0 0 auto;width:28px;height:28px;border:0;border-radius:8px;background:#dce9ff;color:#2459ba;font-size:21px;line-height:1;cursor:pointer}
+.message-close:hover{background:#c9dcff}

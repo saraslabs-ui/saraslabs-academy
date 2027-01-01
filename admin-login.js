@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const API = (window.SARAS_ACADEMY_API_BASE || "https://saraslabs-academy-api-sg.onrender.com").replace(/\/$/, "");
+  const API = (window.SARAS_ACADEMY_API_BASE || "https://saraslabs-academy-api-sg.onrender.com").replace(/\\/$/, "");
   const KEY = "saras_academy_admin_token";
   const form = document.querySelector("#adminLogin");
   const msg = document.querySelector("#adminMsg");

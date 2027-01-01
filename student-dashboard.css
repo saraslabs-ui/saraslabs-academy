@@ -11,3 +11,14 @@
 .course .buy-course:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.1)}
 .course .buy-course:disabled{opacity:.65;cursor:wait}
 @media(max-width:650px){.promo-entry{padding:13px}.promo-entry .promo-code{height:44px}}
+
+.resource-list .resource-view{background:linear-gradient(110deg,#1b3b64,#27335f);border:1px solid #45648f;border-radius:10px;color:#dce9ff;padding:10px 14px;font-weight:600}
+.resource-list .resource-view:hover{border-color:#83adff;background:linear-gradient(110deg,#244c7d,#354477)}
+.resource-viewer[hidden]{display:none}
+.resource-viewer{position:fixed;z-index:1000;inset:0;padding:clamp(10px,3vw,32px);display:grid;place-items:center;background:rgba(2,8,20,.86);backdrop-filter:blur(9px)}
+.resource-reader{width:min(1100px,100%);height:min(90vh,900px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #38547d;border-radius:18px;background:#0b172b;box-shadow:0 24px 80px #0009}
+.resource-reader-head{min-height:58px;padding:10px 14px 10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #2b4163}
+.resource-reader-head strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resource-reader-head button{flex:0 0 auto;padding:9px 13px;background:#263b5b;border-color:#49658b}
+#resourceFrame{width:100%;height:100%;flex:1;border:0;background:#fff}
+body.resource-open{overflow:hidden}

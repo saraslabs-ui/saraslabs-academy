@@ -145,7 +145,8 @@ async function loadPromoCodes() {
       const discount=p.discount_type==="percent"?`${p.discount_value}% off`:`₹${(Number(p.discount_value)).toLocaleString("en-IN")} off`;
       const expiry=p.expires_at?new Date(p.expires_at*1000).toLocaleDateString("en-IN"):"No expiry";
       const limit=p.usage_limit==null?"Unlimited":`${p.used_count}/${p.usage_limit} used`;
-      return `<article class="record"><strong>${escapeHtml(p.code)}</strong><div class="record-meta">${discount} · ${expiry} · ${limit} · ${p.active?"Active":"Disabled"}</div><div class="record-actions"><button type="button" class="soft" data-promo-toggle="${p.id}" data-active="${p.active?"true":"false"}">${p.active?"Disable":"Enable"}</button></div></article>`;
+      const courses=(p.allowed_course_ids||[]).map(id=>{const course=(window.adminCourseCache||[]).find(x=>Number(x.id)===Number(id));return course?course.title:`Course #${id}`;}).join(", ");
+      return `<article class="record"><strong>${escapeHtml(p.code)}</strong><div class="record-meta">${discount} · ${expiry} · ${limit} · ${p.active?"Active":"Disabled"}</div><div class="record-meta">Applicable courses: ${escapeHtml(courses||"None")}</div><div class="record-actions"><button type="button" class="soft" data-promo-toggle="${p.id}" data-active="${p.active?"true":"false"}">${p.active?"Disable":"Enable"}</button></div></article>`;
     }).join(""):'<p class="empty">No promo codes created yet.</p>';
   } catch(error) { host.innerHTML=`<p class="empty">${escapeHtml(error.message)}</p>`; }
 }
@@ -156,6 +157,13 @@ async function loadDashboard() {
     api("/admin/overview", {headers:authHeaders()}),
     api("/admin/students", {headers:authHeaders()})
   ]);
+  window.adminCourseCache=courses;
+  const promoSelect=$("#promoCourseIds");
+  if(promoSelect){
+    const selected=new Set(Array.from(promoSelect.selectedOptions).map(option=>option.value));
+    promoSelect.innerHTML=courses.map(course=>`<option value="${course.id}">${escapeHtml(course.title)}</option>`).join("");
+    Array.from(promoSelect.options).forEach(option=>{option.selected=selected.has(option.value);});
+  }
   fillCourseSelects(courses);
   renderCourses(courses);
   renderLives(lives);
@@ -185,6 +193,7 @@ $("#promoForm")?.addEventListener("submit",async event=>{
   event.preventDefault();
   const form=event.currentTarget,button=form.querySelector("button");
   const data=Object.fromEntries(new FormData(form).entries());
+  data.allowed_course_ids=Array.from(form.elements.allowed_course_ids.selectedOptions).map(option=>Number(option.value));
   data.code=String(data.code||"").trim().toUpperCase();
   data.discount_value=Number(data.discount_value);
   data.expires_at=data.expires_at?Math.floor(new Date(data.expires_at+"T23:59:59").getTime()/1000):null;

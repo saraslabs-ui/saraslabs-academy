@@ -25,8 +25,9 @@ $("#workspaceMsg .message-close").addEventListener("click",()=>{
   $("#workspaceMsg .workspace-message-text").textContent="";
 });
 function uploadWithProgress(path,form,progressId){
+  const panel=$(progressId);
   return new Promise((resolve,reject)=>{
-    const panel=$(progressId),bar=panel.querySelector("progress"),percent=panel.querySelector("strong");
+    const bar=panel.querySelector("progress"),percent=panel.querySelector("strong");
     panel.hidden=false;bar.value=0;percent.textContent="0%";
     const xhr=new XMLHttpRequest();
     xhr.open("POST",API_BASE+path);

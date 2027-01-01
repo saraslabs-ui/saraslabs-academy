@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f4f7fc">
   <title>SARASLabs Academy | Admin Workspace</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="admin-dashboard.css?v=2">
+  <link rel="stylesheet" href="admin-dashboard.css?v=3">
 </head>
 <body>
   <header class="topbar"><a class="brand" href="index.html"><img src="assets/saraslabs-logo.svg" alt="SARASLabs logo"><span class="brand-copy"><strong>SARASLabs</strong><small>ACADEMY · ADMIN</small></span></a><div class="top-actions"><span class="private-pill"><i></i> Private workspace</span><a class="public-link" href="student-login.html">Student portal ↗</a></div></header>
@@ -49,7 +49,7 @@
           <label>Lesson title<input name="title" placeholder="Lesson title" required maxlength="180"></label>
           <label>Lesson position<input name="position" type="number" min="1" value="1" required></label>
           <label>Video file <span class="optional">MP4, WEBM or MOV · uploaded to protected Bunny Stream</span><input name="video" type="file" accept="video/mp4,video/webm,video/quicktime" required></label>
-          <button type="submit" class="primary">Upload lesson</button>
+          <div class="upload-progress" id="lessonUploadProgress" hidden><div class="upload-progress-head"><span>Uploading video…</span><strong>0%</strong></div><progress max="100" value="0"></progress></div><button type="submit" class="primary">Upload lesson</button>
         </form>
 
         <form id="priceForm" class="admin-card">
@@ -66,7 +66,7 @@
           <label>Resource type<select name="resource_type"><option value="pdf">PDF notes</option><option value="practice_set">Practice set</option><option value="assignment">Assignment</option><option value="answer_key">Answer key / solution</option><option value="mock_test">Online mock test</option><option value="other">Other file</option><option value="link">External link</option></select></label>
           <label>Upload resource <span class="optional">Optional if adding an external link</span><input name="files" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.png,.jpg,.jpeg"><span class="optional">Select multiple files together (Ctrl / Shift).</span></label>
           <label>External HTTPS link <span class="optional">Optional · Google Forms etc.</span><input name="external_url" type="url" placeholder="https://..."></label>
-          <button type="submit" class="primary">Add resource</button>
+          <div class="upload-progress" id="resourceUploadProgress" hidden><div class="upload-progress-head"><span>Uploading resources…</span><strong>0%</strong></div><progress max="100" value="0"></progress></div><button type="submit" class="primary">Add resource</button>
         </form>
 
         <section class="admin-card list-card">
@@ -102,6 +102,6 @@
           <div id="adminLives" class="record-list"><p class="empty">Sign in to load live classes.</p></div>
         </section>
       </div>
-      <p id="workspaceMsg" class="workspace-message" role="status" aria-live="polite"></p>
+      <div id="workspaceMsg" class="workspace-message" role="status" aria-live="polite" hidden><span class="workspace-message-text"></span><button type="button" class="message-close" aria-label="Close message" title="Close message">×</button></div>
     </section></main>  <footer>© SARASLabs Academy <span>·</span> Code • Create • Innovate</footer>
-  <script src="academy-config.js"></script><script src="admin-dashboard.js?v=7"></script></body></html>
+  <script src="academy-config.js"></script><script src="admin-dashboard.js?v=8"></script></body></html>

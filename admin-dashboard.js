@@ -126,7 +126,7 @@ async function loadDashboard() {
   $("#statEnrollments").textContent = counts.enrollments ?? (overview.recent_enrollments || []).length;
   const studentRows = students || [];
   $("#adminStudents").innerHTML = studentRows.length ? studentRows.map(s =>
-    `<article class="record"><strong>${escapeHtml(s.name)}</strong><div class="record-meta">${escapeHtml(s.email || "Email not added")} · ${escapeHtml(s.mobile || "")}</div><div class="record-meta">${s.verified ? "Verified" : "Not verified"} · Joined ${escapeHtml(s.joined || "—")}</div></article>`
+    `<article class="record"><strong>${escapeHtml(s.name)}</strong><div class="record-meta">${escapeHtml(s.email || "Email not added")} · ${escapeHtml(s.mobile || "")}</div><div class="record-meta">${s.verified ? "Verified" : "Not verified"} · Joined ${escapeHtml(s.joined || "—")}</div><div class="record-actions"><button type="button" class="soft" data-delete-student="${s.id}">Delete student</button></div></article>`
   ).join("") : '<p class="empty">No registered students yet.</p>';
   const rows = overview.recent_enrollments || [];
   const markup = rows.length ? rows.map(x =>
@@ -203,6 +203,19 @@ $("#adminCourses").addEventListener("click", async event => {
     if(action==="delete-course" && confirm("Delete this course and its related content?")){await api(`/admin/courses/${id}`,{method:"DELETE",headers:authHeaders()});workspaceMessage("Course deleted.");await loadDashboard();}
     if(action==="delete-resource"){if(!confirm("Delete this resource?"))return;await api(`/admin/resources/${id}`,{method:"DELETE",headers:authHeaders()});workspaceMessage("Resource deleted.");await loadDashboard();}
   }catch(e){workspaceMessage(e.message);}
+});
+$("#exportStudents").addEventListener("click",async()=>{
+ const button=$("#exportStudents");setBusy(button,true,"Preparing Excel…");
+ try{const response=await fetch(API_BASE+"/admin/students/export",{headers:authHeaders()});if(!response.ok){let data={};try{data=await response.json();}catch{}throw new Error(data.detail||`Export failed (${response.status}).`);}
+ const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="saraslabs-academy-students.xlsx";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);workspaceMessage("Student Excel file exported.");}
+ catch(error){workspaceMessage(error.message);}finally{setBusy(button,false);}
+});
+$("#adminStudents").addEventListener("click",async event=>{
+ const button=event.target.closest("button[data-delete-student]");if(!button)return;
+ if(!confirm("Delete this student account? Only students without course or payment history can be deleted."))return;
+ setBusy(button,true,"Deleting…");
+ try{const result=await api(`/admin/students/${button.dataset.deleteStudent}`,{method:"DELETE",headers:authHeaders()});workspaceMessage(result.message||"Student deleted.");await loadDashboard();}
+ catch(error){workspaceMessage(error.message);}finally{setBusy(button,false);}
 });
 // Dashboard is a separate authenticated page.
 if (!token()) location.replace("admin-login.html");

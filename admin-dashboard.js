@@ -95,6 +95,19 @@ async function loadPaymentHistory() {
   try { renderPayments(await api("/admin/payments",{headers:authHeaders()})); }
   catch(error) { host.innerHTML='<tr><td colspan="7">'+escapeHtml(error.message)+'</td></tr>'; }
 }
+async function loadPromoCodes() {
+  const host=$("#adminPromoCodes");
+  if(!host) return;
+  try {
+    const rows=await api("/admin/promo-codes",{headers:authHeaders()});
+    host.innerHTML=rows.length?rows.map(p=>{
+      const discount=p.discount_type==="percent"?`${p.discount_value}% off`:`₹${(Number(p.discount_value)).toLocaleString("en-IN")} off`;
+      const expiry=p.expires_at?new Date(p.expires_at*1000).toLocaleDateString("en-IN"):"No expiry";
+      const limit=p.usage_limit==null?"Unlimited":`${p.used_count}/${p.usage_limit} used`;
+      return `<article class="record"><strong>${escapeHtml(p.code)}</strong><div class="record-meta">${discount} · ${expiry} · ${limit} · ${p.active?"Active":"Disabled"}</div><div class="record-actions"><button type="button" class="soft" data-promo-toggle="${p.id}" data-active="${p.active?"true":"false"}">${p.active?"Disable":"Enable"}</button></div></article>`;
+    }).join(""):'<p class="empty">No promo codes created yet.</p>';
+  } catch(error) { host.innerHTML=`<p class="empty">${escapeHtml(error.message)}</p>`; }
+}
 async function loadDashboard() {
   const [courses, lives, overview, students] = await Promise.all([
     api("/admin/courses", {headers:authHeaders()}),
@@ -127,6 +140,27 @@ async function loadDashboard() {
   ).join("") : '<p class="empty">No enrolments recorded yet.</p>';
   await loadPaymentHistory();
 }
+$("#promoForm")?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,button=form.querySelector("button");
+  const data=Object.fromEntries(new FormData(form).entries());
+  data.code=String(data.code||"").trim().toUpperCase();
+  data.discount_value=Number(data.discount_value);
+  data.expires_at=data.expires_at?Math.floor(new Date(data.expires_at+"T23:59:59").getTime()/1000):null;
+  data.usage_limit=data.usage_limit?Number(data.usage_limit):null;
+  setBusy(button,true,"Creating…");
+  try{const result=await api("/admin/promo-codes",{method:"POST",headers:authHeaders({"Content-Type":"application/json"}),body:JSON.stringify(data)});form.reset();workspaceMessage(result.message||"Promo code created.");await loadPromoCodes();}
+  catch(error){workspaceMessage(error.message);}
+  finally{setBusy(button,false);}
+});
+$("#adminPromoCodes")?.addEventListener("click",async event=>{
+  const button=event.target.closest("button[data-promo-toggle]");
+  if(!button)return;
+  const id=button.dataset.promoToggle,active=button.dataset.active!=="true";
+  button.disabled=true;
+  try{await api(`/admin/promo-codes/${id}`,{method:"PATCH",headers:authHeaders({"Content-Type":"application/json"}),body:JSON.stringify({active})});await loadPromoCodes();workspaceMessage("Promo code status updated.");}
+  catch(error){workspaceMessage(error.message);button.disabled=false;}
+});
 $("#adminLogout").addEventListener("click", () => logout());
 $("#refreshPayments")?.addEventListener("click", loadPaymentHistory);
 $("#courseForm").addEventListener("submit", async event => {

@@ -89,3 +89,9 @@ footer{padding:28px 18px;border-top:1px solid #e7edf5;background:#fff}
  #publishedCourses,#myCourses,#myLives{grid-template-columns:1fr;gap:13px}.course,.item{padding:15px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.course,.item{transition:none}.course:hover,.item:hover{transform:none}}
+
+.course-ad-placeholder{display:grid;place-items:center;width:100%;aspect-ratio:16/9;max-height:260px;margin:0 0 16px;border:1px solid #e3eaf3;border-radius:13px;background:linear-gradient(135deg,#edf3ff,#f5efff);color:#64748b;font-weight:700;letter-spacing:.3px}
+.course .course-description-item{margin:5px 0;padding-left:2px;color:#53647d;line-height:1.65}
+.course .course-description-item+p{margin-top:8px}
+.course h4{margin:12px 0 5px;color:#1b2b45;font:700 15px Manrope,sans-serif}
+.course p{line-height:1.65}

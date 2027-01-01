@@ -95,3 +95,52 @@ footer{padding:28px 18px;border-top:1px solid #e7edf5;background:#fff}
 .course .course-description-item+p{margin-top:8px}
 .course h4{margin:12px 0 5px;color:#1b2b45;font:700 15px Manrope,sans-serif}
 .course p{line-height:1.65}
+
+
+/* Prominent enrolled-course cards */
+#myCourses .course{
+  min-height:300px;
+  padding:clamp(22px,3vw,30px);
+  border:2px solid #cbdcf8;
+  border-radius:22px;
+  background:linear-gradient(145deg,#ffffff 0%,#f1f6ff 100%);
+  box-shadow:0 14px 34px rgba(38,86,160,.12);
+  position:relative;
+  overflow:hidden;
+}
+#myCourses .course:before{
+  content:"YOUR ENROLLED COURSE";
+  display:inline-flex;
+  align-self:flex-start;
+  margin:0 0 15px;
+  padding:7px 11px;
+  border-radius:999px;
+  background:#e5efff;
+  color:#245fc5;
+  font:800 10px "DM Sans",sans-serif;
+  letter-spacing:1.15px;
+}
+#myCourses .course h3{
+  font:800 clamp(23px,2.4vw,30px) Manrope,sans-serif;
+  line-height:1.25;
+  margin:4px 0 14px;
+  color:#142746;
+}
+#myCourses .course p{font-size:15px;line-height:1.7}
+#myCourses .course .start-learning{
+  width:100%;
+  min-height:54px;
+  margin-top:auto;
+  padding:14px 20px;
+  border-radius:13px;
+  font-size:16px;
+  font-weight:800;
+  box-shadow:0 9px 22px rgba(50,110,232,.2);
+}
+#myCourses .course .lesson-list,
+#myCourses .course .resource-list{margin-top:16px}
+@media(max-width:700px){
+  #myCourses .course{min-height:260px;padding:21px;border-radius:18px}
+  #myCourses .course h3{font-size:25px}
+  #myCourses .course .start-learning{min-height:52px;font-size:15px}
+}

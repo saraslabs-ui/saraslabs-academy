@@ -31,7 +31,7 @@ if (year) year.textContent = new Date().getFullYear();
     const courses=await response.json();
     if(!Array.isArray(courses))throw new Error("Invalid course response");
     if(courses.length&&featured){
-      const course=courses[0];
+      const course=courses.find(c=>/python\s*basics/i.test(c.title||""))||courses[0];
       const title=document.getElementById("featuredCourseTitle");
       const description=document.getElementById("featuredCourseDescription");
       const price=document.getElementById("featuredCoursePrice");
@@ -49,7 +49,7 @@ if (year) year.textContent = new Date().getFullYear();
       }
       featured.hidden=false;
     }
-    if(host)host.innerHTML=courses.length?courses.map(c=>'<article class="learning-card"><span class="course-tag">PUBLISHED COURSE</span><h3>'+escapeHTML(c.title||"Course")+'</h3><p>'+escapeHTML(c.description||"Explore this course from SARASLabs Academy.")+'</p><div class="topic-list"><span>'+Number(c.lesson_count||0)+' lessons</span><span>₹'+Number(c.price||499).toLocaleString("en-IN",{minimumFractionDigits:2})+'</span></div><a href="student-login.html">Login / Enrol <b>↗</b></a></article>').join(""):'<p class="muted">New courses are coming soon. Please check back shortly.</p>';
+    if(host)host.innerHTML=courses.length?courses.map(c=>'<article class="learning-card"><span class="course-tag">PUBLISHED COURSE</span><h3>'+escapeHTML(c.title||"Course")+'</h3><p>'+escapeHTML(c.description||"Explore this course from SARASLabs Academy.")+'</p><div class="topic-list"><span>'+Number(c.lesson_count||0)+' lessons</span><span>₹'+Number(c.price||499).toLocaleString("en-IN",{minimumFractionDigits:2})+'</span></div><a href="student-login.html">Login / Enrol <svg class="course-link-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5"/></svg></a></article>').join(""):'<p class="muted">New courses are coming soon. Please check back shortly.</p>';
   }catch(error){
     if(host)host.innerHTML='<p class="muted">Published courses could not be loaded right now. Please try again shortly.</p>';
   }

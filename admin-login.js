@@ -16,12 +16,26 @@
     try {
       const data = Object.fromEntries(new FormData(form).entries());
       data.username = String(data.username || "").trim();
-      const response = await fetch(API + "/admin/login", {
+      const requestOptions = {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify(data),
         cache: "no-store"
-      });
+      };
+      let response;
+      let connectionError;
+      // Render's free instance may be asleep. Retry transient network failures while it wakes.
+      for (let attempt = 0; attempt < 4; attempt++) {
+        try {
+          response = await fetch(API + "/admin/login", requestOptions);
+          break;
+        } catch (error) {
+          connectionError = error;
+          if (attempt === 3) throw error;
+          await new Promise(resolve => setTimeout(resolve, [2500, 5000, 10000][attempt]));
+        }
+      }
+      if (!response && connectionError) throw connectionError;
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
         if (response.status === 503) throw new Error("Admin login is not configured on the server. Please set ADMIN_PASSWORD in Render Environment and redeploy the backend.");

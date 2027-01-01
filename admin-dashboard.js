@@ -92,7 +92,7 @@ function fillCourseSelects(courses) {
   const html = courses.length
     ? '<option value="">Select a course</option>' + courses.map(c => `<option value="${c.id}">${escapeHtml(c.title)}</option>`).join("")
     : '<option value="">No courses available</option>';
-  ["#courseSelect","#priceCourse","#resourceCourse","#liveCourseSelect"].forEach(id => { $(id).innerHTML = html; });
+  ["#courseSelect","#priceCourse","#resourceCourse","#liveCourseSelect","#adMediaCourse"].forEach(id => { $(id).innerHTML = html; });
 }
 function renderCourses(courses) {
   const host = $("#adminCourses");
@@ -208,6 +208,13 @@ $("#courseForm").addEventListener("submit", async event => {
   setBusy(button,true,"Creating…");
   try { const result=await api("/admin/courses",{method:"POST",headers:authHeaders(),body:formData(form)}); form.reset(); await loadDashboard(); workspaceMessage(result.message || "Course draft created."); }
   catch(e){workspaceMessage(e.message);} finally{setBusy(button,false);}
+});
+$("#adMediaForm").addEventListener("submit",async event=>{
+  event.preventDefault();const form=event.currentTarget,button=form.querySelector("button"),id=form.elements.course_id.value;
+  if(!form.elements.media.files.length){workspaceMessage("Choose an advertisement image or video.");return;}
+  setBusy(button,true,"Uploading…");
+  try{const result=await uploadWithProgress(`/admin/courses/${id}/ad-media`,form,"#adMediaUploadProgress");form.reset();await loadDashboard();workspaceMessage(result.message||"Advertisement media uploaded.");}
+  catch(e){workspaceMessage(e.message);}finally{setBusy(button,false);}
 });
 $("#lessonForm").addEventListener("submit", async event => {
   event.preventDefault(); const form=event.currentTarget, button=form.querySelector("button"), id=form.elements.course_id.value;

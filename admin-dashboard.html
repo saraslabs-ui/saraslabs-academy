@@ -69,6 +69,19 @@
           <button type="submit" class="primary">Add resource</button>
         </form>
 
+        <section class="admin-card list-card">
+          <div class="card-heading"><span class="card-icon">09</span><div><h3>Promo code management</h3><p>Create discounts and control campaign availability.</p></div></div>
+          <form id="promoForm">
+            <label>Promo code<input name="code" placeholder="WELCOME10" minlength="3" maxlength="40" required></label>
+            <label>Discount type<select name="discount_type"><option value="percent">Percentage (%)</option><option value="fixed">Fixed amount (₹)</option></select></label>
+            <label>Discount value<input name="discount_value" type="number" min="1" max="100" step="1" required></label>
+            <label>Expiry date <span class="optional">Optional</span><input name="expires_at" type="date"></label>
+            <label>Maximum successful uses <span class="optional">Optional</span><input name="usage_limit" type="number" min="1" step="1"></label>
+            <button type="submit" class="primary">Create promo code</button>
+          </form>
+          <div id="adminPromoCodes" class="record-list"><p class="empty">Loading promo codes…</p></div>
+        </section>
+
         <form id="liveForm" class="admin-card">
           <div class="card-heading"><span class="card-icon">05</span><div><h3>Schedule a live class</h3><p>Publish a session for enrolled students.</p></div></div>
           <label>Select course<select name="course_id" id="liveCourseSelect" required><option value="">No courses available</option></select></label>
@@ -91,4 +104,4 @@
       </div>
       <p id="workspaceMsg" class="workspace-message" role="status" aria-live="polite"></p>
     </section></main>  <footer>© SARASLabs Academy <span>·</span> Code • Create • Innovate</footer>
-  <script src="academy-config.js"></script><script src="admin-dashboard.js?v=3"></script></body></html>
+  <script src="academy-config.js"></script><script src="admin-dashboard.js?v=4"></script></body></html>

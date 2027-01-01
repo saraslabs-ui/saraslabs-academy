@@ -20,6 +20,12 @@ if (year) year.textContent = new Date().getFullYear();
 
 
 // Live published course catalogue and homepage featured-course advertisement
+function startAdVideo(video){
+  video.autoplay=true;video.loop=true;video.muted=false;video.playsInline=true;video.controls=true;video.preload="auto";
+  const attempt=video.play();
+  if(attempt&&typeof attempt.catch==="function")attempt.catch(()=>{video.muted=true;video.play().catch(()=>{});});
+  video.addEventListener("click",()=>{video.muted=false;video.play().catch(()=>{});});
+}
 (async()=>{
   const host=document.getElementById("publishedCourses");
   const featured=document.getElementById("featuredCourseSection");
@@ -54,7 +60,7 @@ if (year) year.textContent = new Date().getFullYear();
         const isVideo=course.ad_media_type==="video" && !!course.ad_media_url;
         const media=document.createElement(isVideo?"video":"img");
         media.className="featured-course-photo";
-        if(isVideo){media.controls=true;media.muted=true;media.playsInline=true;media.preload="metadata";}
+        if(isVideo){startAdVideo(media);}
         else {media.alt=(course.title||"Featured course")+" course";media.loading="eager";}
         media.src=base+mediaUrl;
         media.addEventListener("error",()=>{

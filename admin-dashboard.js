@@ -183,9 +183,9 @@ $("#priceForm").addEventListener("submit", async event => {
 });
 $("#resourceForm").addEventListener("submit", async event => {
   event.preventDefault();const form=event.currentTarget,button=form.querySelector("button"),id=form.elements.course_id.value;
-  if(!form.elements.file.files.length && !form.elements.external_url.value.trim()){workspaceMessage("Choose a resource file or enter an HTTPS link.");return;}
+  if(!form.elements.files.files.length && !form.elements.external_url.value.trim()){workspaceMessage("Choose one or more resource files or enter an HTTPS link.");return;}
   setBusy(button,true,"Adding…");
-  try{await api(`/admin/courses/${id}/resources`,{method:"POST",headers:authHeaders(),body:formData(form)});form.reset();await loadDashboard();workspaceMessage("Course resource added.");}
+  try{await api(`/admin/courses/${id}/resources`,{method:"POST",headers:authHeaders(),body:formData(form)});form.reset();await loadDashboard();workspaceMessage("Course resource(s) added successfully.");}
   catch(e){workspaceMessage(e.message);}finally{setBusy(button,false);}
 });
 $("#liveForm").addEventListener("submit", async event => {

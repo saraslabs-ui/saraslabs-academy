@@ -39,13 +39,23 @@ if (year) year.textContent = new Date().getFullYear();
       if(description)description.textContent=course.description||"Build practical skills with SARASLabs Academy.";
       if(price)price.textContent="₹"+Number(course.price||499).toLocaleString("en-IN",{maximumFractionDigits:2});
       const art=featured.querySelector(".featured-course-art");
-      const photoUrl=course.ad_media_url||course.thumbnail_url;
-      if(art&&photoUrl){
-        const img=document.createElement("img");
-        img.className="featured-course-photo"; img.alt=(course.title||"Featured course")+" course";
-        img.src=base+photoUrl; img.loading="lazy";
-        img.addEventListener("error",()=>{if(course.thumbnail_url&&img.src!==base+course.thumbnail_url){img.src=base+course.thumbnail_url;}else{img.remove();}});
-        art.replaceChildren(img);
+      const mediaUrl=course.ad_media_url||course.thumbnail_url;
+      if(art&&mediaUrl){
+        const isVideo=course.ad_media_type==="video" && !!course.ad_media_url;
+        const media=document.createElement(isVideo?"video":"img");
+        media.className="featured-course-photo";
+        if(isVideo){media.controls=true;media.muted=true;media.playsInline=true;media.preload="metadata";}
+        else {media.alt=(course.title||"Featured course")+" course";media.loading="eager";}
+        media.src=base+mediaUrl;
+        media.addEventListener("error",()=>{
+          if(course.thumbnail_url&&media.src!==new URL(course.thumbnail_url,base).href){
+            const fallback=document.createElement("img");
+            fallback.className="featured-course-photo";fallback.alt=(course.title||"Featured course")+" course";fallback.src=base+course.thumbnail_url;
+            fallback.addEventListener("error",()=>fallback.remove());
+            media.replaceWith(fallback);
+          }else{media.remove();}
+        },{once:true});
+        art.replaceChildren(media);
       }
       featured.hidden=false;
     }

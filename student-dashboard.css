@@ -22,3 +22,32 @@
 .resource-reader-head button{flex:0 0 auto;padding:9px 13px;background:#263b5b;border-color:#49658b}
 #resourceFrame{width:100%;height:100%;flex:1;border:0;background:#fff}
 body.resource-open{overflow:hidden}
+
+/* Clean light learning-space theme */
+:root{color-scheme:light;--ink:#17243b;--muted:#687891;--line:#e3eaf3;--blue:#326ee8;--violet:#7655d8}
+body{background:linear-gradient(180deg,#f4f7fc 0%,#fbfcff 60%,#eef3fa 100%);color:#17243b}
+header{background:rgba(255,255,255,.96);border-bottom:1px solid #e4eaf3;box-shadow:0 3px 16px #1b355b08}
+.brand{color:#17243b}.brand span{color:#326ee8}
+.hero,.panel{background:#fff;border:1px solid #e3eaf3;box-shadow:0 12px 35px #29466d0a}
+.hero h1{color:#17243b}.hero h1 em{color:#326ee8}
+.hero p,.course p,.muted{color:#687891}
+.eyebrow{color:#326ee8}
+.panel h2{color:#1b2b45}
+.course,.item{background:#fff;border:1px solid #e3eaf3;box-shadow:0 7px 22px #263d6008}
+.course h3{color:#1b2b45}
+button,.btn{background:linear-gradient(110deg,#326ee8,#7255d7);border-color:#326ee8;color:#fff}
+.lesson-list button,.resource-list button,.resource-list a{background:#edf3ff;border:1px solid #d9e5fb;color:#315fae}
+.promo-entry{background:linear-gradient(135deg,#f1f6ff,#fafbff);border-color:#dce7fa;color:#243b60;box-shadow:0 6px 18px #29466d08}
+.promo-entry::before{color:#326ee8}
+.promo-entry .promo-code{background:#fff;color:#17243b;border-color:#d4deed}
+.promo-entry .promo-code::placeholder{color:#8997ac}
+.promo-entry .promo-code:focus{background:#fff;border-color:#5688eb;box-shadow:0 0 0 3px #326ee81a}
+.course .buy-course{box-shadow:0 7px 20px #326ee81c}
+.resource-list .resource-view{background:#edf3ff;border-color:#d9e5fb;color:#315fae}
+.resource-list .resource-view:hover{background:#e3edff;border-color:#9bb9f0}
+.resource-viewer{background:rgba(20,35,60,.58)}
+.resource-reader{background:#fff;border-color:#d9e2ef;box-shadow:0 24px 80px #10213b35}
+.resource-reader-head{border-color:#e3eaf3;color:#17243b}
+.resource-reader-head button{background:#edf3ff;color:#315fae;border-color:#d9e5f2}
+footer{color:#7b879a}
+#studentMsg{color:#b45309}

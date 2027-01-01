@@ -11,8 +11,47 @@ function message(text, kind = "info") {
   el.textContent = text || "";
   el.dataset.kind = kind;
 }
+let workspaceMessageTimer=null;
 function workspaceMessage(text) {
-  $("#workspaceMsg").textContent = text || "";
+  const box=$("#workspaceMsg"),label=box.querySelector(".workspace-message-text");
+  label.textContent=text||"";
+  box.hidden=!text;
+  clearTimeout(workspaceMessageTimer);
+  if(text)workspaceMessageTimer=setTimeout(()=>{box.hidden=true;label.textContent="";},20000);
+}
+$("#workspaceMsg .message-close").addEventListener("click",()=>{
+  clearTimeout(workspaceMessageTimer);
+  $("#workspaceMsg").hidden=true;
+  $("#workspaceMsg .workspace-message-text").textContent="";
+});
+function uploadWithProgress(path,form,progressId){
+  return new Promise((resolve,reject)=>{
+    const panel=$(progressId),bar=panel.querySelector("progress"),percent=panel.querySelector("strong");
+    panel.hidden=false;bar.value=0;percent.textContent="0%";
+    const xhr=new XMLHttpRequest();
+    xhr.open("POST",API_BASE+path);
+    xhr.setRequestHeader("Authorization",`Bearer ${token()}`);
+    xhr.upload.addEventListener("progress",event=>{
+      if(event.lengthComputable){
+        const value=Math.min(100,Math.round(event.loaded/event.total*100));
+        bar.value=value;percent.textContent=value+"%";
+        panel.querySelector(".upload-progress-head span").textContent=value===100?"Processing upload…":"Uploading…";
+      }
+    });
+    xhr.addEventListener("load",()=>{
+      let data={};try{data=JSON.parse(xhr.responseText);}catch{}
+      if(xhr.status>=200&&xhr.status<300)resolve(data);
+      else{
+        if(xhr.status===401)logout("Your admin session has expired. Please sign in again.");
+        reject(new Error(data.detail||data.message||`Upload failed (${xhr.status}).`));
+      }
+    });
+    xhr.addEventListener("error",()=>reject(new Error("Upload failed. Check your internet connection and try again.")));
+    xhr.addEventListener("timeout",()=>reject(new Error("Upload timed out. Please try again.")));
+    xhr.timeout=0;
+    xhr.addEventListener("loadend",()=>{if(xhr.status===0){panel.hidden=true;}});
+    xhr.send(formData(form));
+  }).finally(()=>{panel.hidden=true;});
 }
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -172,7 +211,7 @@ $("#courseForm").addEventListener("submit", async event => {
 $("#lessonForm").addEventListener("submit", async event => {
   event.preventDefault(); const form=event.currentTarget, button=form.querySelector("button"), id=form.elements.course_id.value;
   if(!id){workspaceMessage("Select a course first.");return;} setBusy(button,true,"Uploading…");
-  try{await api(`/admin/courses/${id}/lessons`,{method:"POST",headers:authHeaders(),body:formData(form)});form.reset();await loadDashboard();workspaceMessage("Video lesson uploaded.");}
+  try{await uploadWithProgress(`/admin/courses/${id}/lessons`,form,"#lessonUploadProgress");form.reset();await loadDashboard();workspaceMessage("Video lesson uploaded.");}
   catch(e){workspaceMessage(e.message);}finally{setBusy(button,false);}
 });
 $("#priceForm").addEventListener("submit", async event => {
@@ -185,7 +224,7 @@ $("#resourceForm").addEventListener("submit", async event => {
   event.preventDefault();const form=event.currentTarget,button=form.querySelector("button"),id=form.elements.course_id.value;
   if(!form.elements.files.files.length && !form.elements.external_url.value.trim()){workspaceMessage("Choose one or more resource files or enter an HTTPS link.");return;}
   setBusy(button,true,"Adding…");
-  try{await api(`/admin/courses/${id}/resources`,{method:"POST",headers:authHeaders(),body:formData(form)});form.reset();await loadDashboard();workspaceMessage("Course resource(s) added successfully.");}
+  try{await uploadWithProgress(`/admin/courses/${id}/resources`,form,"#resourceUploadProgress");form.reset();await loadDashboard();workspaceMessage("Course resource(s) added successfully.");}
   catch(e){workspaceMessage(e.message);}finally{setBusy(button,false);}
 });
 $("#liveForm").addEventListener("submit", async event => {

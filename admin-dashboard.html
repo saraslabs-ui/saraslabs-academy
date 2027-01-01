@@ -64,7 +64,7 @@
           <label>Select course<select name="course_id" id="resourceCourse" required><option value="">No courses available</option></select></label>
           <label>Resource title<input name="title" placeholder="e.g. Chapter 1 Practice Set" required maxlength="180"></label>
           <label>Resource type<select name="resource_type"><option value="pdf">PDF notes</option><option value="practice_set">Practice set</option><option value="assignment">Assignment</option><option value="answer_key">Answer key / solution</option><option value="mock_test">Online mock test</option><option value="other">Other file</option><option value="link">External link</option></select></label>
-          <label>Upload resource <span class="optional">Optional if adding an external link</span><input name="file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.png,.jpg,.jpeg"></label>
+          <label>Upload resource <span class="optional">Optional if adding an external link</span><input name="files" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.png,.jpg,.jpeg"><span class="optional">Select multiple files together (Ctrl / Shift).</span></label>
           <label>External HTTPS link <span class="optional">Optional · Google Forms etc.</span><input name="external_url" type="url" placeholder="https://..."></label>
           <button type="submit" class="primary">Add resource</button>
         </form>
@@ -104,4 +104,4 @@
       </div>
       <p id="workspaceMsg" class="workspace-message" role="status" aria-live="polite"></p>
     </section></main>  <footer>© SARASLabs Academy <span>·</span> Code • Create • Innovate</footer>
-  <script src="academy-config.js"></script><script src="admin-dashboard.js?v=6"></script></body></html>
+  <script src="academy-config.js"></script><script src="admin-dashboard.js?v=7"></script></body></html>

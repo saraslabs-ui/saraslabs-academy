@@ -204,3 +204,10 @@ form button[aria-busy="true"]::before{content:"";position:absolute;left:15px;wid
 #studentMsg[data-state="success"]{color:#13845b}
 #studentMsg[data-state="error"]{color:#c2413a}
 @media(prefers-reduced-motion:reduce){.register-arrow{transition:none}form button[aria-busy="true"]::before{animation:none}}
+
+
+/* Featured course is the first content block after the header. */
+.featured-course-wrap{padding-top:28px;padding-bottom:22px}
+.course-link-arrow{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
+.learning-card>a:hover .course-link-arrow{transform:translateX(3px)}
+@media(max-width:700px){.featured-course-wrap{padding-top:18px;padding-bottom:20px}}

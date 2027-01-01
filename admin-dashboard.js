@@ -136,19 +136,33 @@ async function loadPaymentHistory() {
   try { renderPayments(await api("/admin/payments",{headers:authHeaders()})); }
   catch(error) { host.innerHTML='<tr><td colspan="7">'+escapeHtml(error.message)+'</td></tr>'; }
 }
-async function loadPromoCodes() {
-  const host=$("#adminPromoCodes");
-  if(!host) return;
-  try {
-    const rows=await api("/admin/promo-codes",{headers:authHeaders()});
-    host.innerHTML=rows.length?rows.map(p=>{
-      const discount=p.discount_type==="percent"?`${p.discount_value}% off`:`₹${(Number(p.discount_value)).toLocaleString("en-IN")} off`;
-      const expiry=p.expires_at?new Date(p.expires_at*1000).toLocaleDateString("en-IN"):"No expiry";
-      const limit=p.usage_limit==null?"Unlimited":`${p.used_count}/${p.usage_limit} used`;
-      const courses=(p.allowed_course_ids||[]).map(id=>{const course=(window.adminCourseCache||[]).find(x=>Number(x.id)===Number(id));return course?course.title:`Course #${id}`;}).join(", ");
-      return `<article class="record"><strong>${escapeHtml(p.code)}</strong><div class="record-meta">${discount} · ${expiry} · ${limit} · ${p.active?"Active":"Disabled"}</div><div class="record-meta">Applicable courses: ${escapeHtml(courses||"None")}</div><div class="record-actions"><button type="button" class="soft" data-promo-toggle="${p.id}" data-active="${p.active?"true":"false"}">${p.active?"Disable":"Enable"}</button></div></article>`;
-    }).join(""):'<p class="empty">No promo codes created yet.</p>';
-  } catch(error) { host.innerHTML=`<p class="empty">${escapeHtml(error.message)}</p>`; }
+function updatePromoCourseSelection(){
+ const select=$("#promoCourseIds"),options=$("#promoCourseOptions"),summary=$("#promoCourseSummary"),host=$("#promoCourseSelected");if(!select||!options||!summary||!host)return;
+ const chosen=Array.from(select.selectedOptions);summary.textContent=chosen.length?`${chosen.length} course${chosen.length===1?"":"s"} selected · click to edit`:"Select applicable courses";
+ host.innerHTML=chosen.length?chosen.map(o=>`<span class="promo-selected-chip">${escapeHtml(o.textContent)} <button type="button" data-remove-promo-course="${o.value}" aria-label="Remove selected course">×</button></span>`).join(""):'<span class="promo-selection-empty">No courses selected yet.</span>';
+ options.querySelectorAll('input[type="checkbox"]').forEach(b=>b.checked=chosen.some(o=>o.value===b.value));
+}
+function populatePromoCoursePicker(courses){
+ const select=$("#promoCourseIds"),options=$("#promoCourseOptions");if(!select||!options)return;
+ const selected=new Set(Array.from(select.selectedOptions).map(o=>o.value));
+ select.innerHTML=courses.map(c=>`<option value="${c.id}">${escapeHtml(c.title)}</option>`).join("");
+ Array.from(select.options).forEach(o=>o.selected=selected.has(o.value));
+ options.innerHTML=courses.length?courses.map(c=>`<label class="promo-course-option"><input type="checkbox" value="${c.id}" ${selected.has(String(c.id))?"checked":""}><span>${escapeHtml(c.title)}</span></label>`).join(""):'<p class="empty">No courses available. Create a course first.</p>';
+ updatePromoCourseSelection();
+}
+$("#promoCourseOptions")?.addEventListener("change",e=>{const b=e.target.closest('input[type="checkbox"]');if(!b)return;const o=Array.from($("#promoCourseIds").options).find(x=>x.value===b.value);if(o)o.selected=b.checked;updatePromoCourseSelection();});
+$("#promoCourseSearch")?.addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();$("#promoCourseOptions")?.querySelectorAll(".promo-course-option").forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(q));});
+$("#promoCourseSelected")?.addEventListener("click",e=>{const b=e.target.closest("[data-remove-promo-course]");if(!b)return;const o=Array.from($("#promoCourseIds").options).find(x=>x.value===b.dataset.removePromoCourse);if(o)o.selected=false;updatePromoCourseSelection();});
+function promoRecordMarkup(p){
+ const discount=p.discount_type==="percent"?`${p.discount_value}% off`:`₹${Number(p.discount_value).toLocaleString("en-IN")} off`;
+ const expiry=p.expires_at?new Date(p.expires_at*1000).toLocaleDateString("en-IN"):"No expiry",limit=p.usage_limit==null?"Unlimited":`${p.used_count||0}/${p.usage_limit} used`;
+ const courses=(p.allowed_course_ids||[]).map(id=>{const c=(window.adminCourseCache||[]).find(x=>Number(x.id)===Number(id));return c?c.title:`Course #${id}`;}).join(", ");
+ return `<article class="record"><strong>${escapeHtml(p.code)}</strong><div class="record-meta">${discount} · ${expiry} · ${limit} · ${p.active?"Active":"Disabled"}</div><div class="record-meta">Applicable courses: ${escapeHtml(courses||"None")}</div><div class="record-actions"><button type="button" class="soft" data-promo-toggle="${p.id}" data-active="${p.active?"true":"false"}">${p.active?"Disable":"Enable"}</button></div></article>`;
+}
+async function loadPromoCodes(){
+ const host=$("#adminPromoCodes");if(!host)return;
+ try{const rows=await api("/admin/promo-codes",{headers:authHeaders()});host.innerHTML=rows.length?rows.map(promoRecordMarkup).join(""):'<p class="empty">No promo codes created yet.</p>';}
+ catch(error){host.innerHTML=`<p class="empty">${escapeHtml(error.message)}</p>`;}
 }
 async function loadDashboard() {
   const [courses, lives, overview, students] = await Promise.all([
@@ -158,12 +172,7 @@ async function loadDashboard() {
     api("/admin/students", {headers:authHeaders()})
   ]);
   window.adminCourseCache=courses;
-  const promoSelect=$("#promoCourseIds");
-  if(promoSelect){
-    const selected=new Set(Array.from(promoSelect.selectedOptions).map(option=>option.value));
-    promoSelect.innerHTML=courses.map(course=>`<option value="${course.id}">${escapeHtml(course.title)}</option>`).join("");
-    Array.from(promoSelect.options).forEach(option=>{option.selected=selected.has(option.value);});
-  }
+  populatePromoCoursePicker(courses);
   fillCourseSelects(courses);
   renderCourses(courses);
   renderLives(lives);
@@ -194,12 +203,18 @@ $("#promoForm")?.addEventListener("submit",async event=>{
   const form=event.currentTarget,button=form.querySelector("button");
   const data=Object.fromEntries(new FormData(form).entries());
   data.allowed_course_ids=Array.from(form.elements.allowed_course_ids.selectedOptions).map(option=>Number(option.value));
+  if(!data.allowed_course_ids.length){workspaceMessage("Select at least one applicable course.");return;}
   data.code=String(data.code||"").trim().toUpperCase();
   data.discount_value=Number(data.discount_value);
   data.expires_at=data.expires_at?Math.floor(new Date(data.expires_at+"T23:59:59").getTime()/1000):null;
   data.usage_limit=data.usage_limit?Number(data.usage_limit):null;
   setBusy(button,true,"Creating…");
-  try{const result=await api("/admin/promo-codes",{method:"POST",headers:authHeaders({"Content-Type":"application/json"}),body:JSON.stringify(data)});form.reset();workspaceMessage(result.message||"Promo code created.");await loadPromoCodes();}
+  try{
+    const result=await api("/admin/promo-codes",{method:"POST",headers:authHeaders({"Content-Type":"application/json"}),body:JSON.stringify(data)});
+    const host=$("#adminPromoCodes"),created={id:result.promo_code?.id,code:data.code,discount_type:data.discount_type,discount_value:data.discount_value,expires_at:data.expires_at,usage_limit:data.usage_limit,used_count:0,active:true,allowed_course_ids:data.allowed_course_ids};
+    if(host){const empty=host.querySelector(".empty");if(empty)host.innerHTML="";host.insertAdjacentHTML("afterbegin",promoRecordMarkup(created));}
+    form.reset();populatePromoCoursePicker(window.adminCourseCache||[]);workspaceMessage(result.message||"Promo code created.");
+  }
   catch(error){workspaceMessage(error.message);}
   finally{setBusy(button,false);}
 });

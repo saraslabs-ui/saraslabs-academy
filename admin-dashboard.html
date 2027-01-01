@@ -44,6 +44,14 @@
           <button type="submit" class="primary">Create course draft</button>
         </form>
 
+        <form id="adMediaForm" class="admin-card">
+          <div class="card-heading"><span class="card-icon">02</span><div><h3>Course advertisement media</h3><p>Upload a promotional photo or short video for the course card shown to students.</p></div></div>
+          <label>Select course<select name="course_id" id="adMediaCourse" required><option value="">Create a course first</option></select></label>
+          <label>Advertisement photo or video <span class="optional">JPG, PNG, WEBP, MP4 or WEBM · Images up to 20 MB, videos up to 100 MB</span><input name="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" required></label>
+          <div class="upload-progress" id="adMediaUploadProgress" hidden><div class="upload-progress-head"><span>Uploading media…</span><strong>0%</strong></div><progress max="100" value="0"></progress></div>
+          <button type="submit" class="primary">Upload advertisement media</button>
+        </form>
+
         <form id="lessonForm" class="admin-card">
           <div class="card-heading"><span class="card-icon">02</span><div><h3>Upload a video lesson</h3><p>Add a lesson to an existing course.</p></div></div>
           <label>Select course<select name="course_id" id="courseSelect" required><option value="">Create a course first</option></select></label>

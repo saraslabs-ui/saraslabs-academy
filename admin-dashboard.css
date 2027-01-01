@@ -33,3 +33,28 @@ body{background:radial-gradient(ellipse at 80% 0%,#182b52 0,transparent 38%),#08
 [hidden]{display:none!important}
 
 .table-wrap{overflow:auto;margin-top:18px}.enrollment-table{width:100%;border-collapse:collapse;min-width:720px}.enrollment-table th,.enrollment-table td{text-align:left;padding:13px 12px;border-bottom:1px solid #263653;font-size:13px}.enrollment-table th{color:#9dbbff;font-weight:700}.enrollment-table td{color:#d9e5fb}.stats-grid{margin-bottom:18px}
+
+/* Light workspace theme */
+:root{color-scheme:light;--ink:#17243b;--muted:#66758d;--line:#e4eaf3;--soft:#f5f8fc;--blue:#326ee8;--violet:#7655d8}
+body{background:linear-gradient(180deg,#f4f7fc 0%,#f8faff 55%,#eef3fa 100%);color:#17243b}
+.topbar{background:rgba(255,255,255,.96);border-color:#e4eaf3;box-shadow:0 3px 16px #1b355b08}
+.brand-copy strong{color:#17243b}
+.welcome-row{background:linear-gradient(120deg,#fff,#f2f6ff);border-color:#e1e8f3;box-shadow:0 12px 35px #29466d0b}
+.welcome-row h1,.section-heading h2{color:#17243b}
+.stat-card,.admin-card{background:#fff;border-color:#e3e9f2;color:#17243b;box-shadow:0 8px 25px #263d6009}
+.stat-card strong{color:#182742}
+.stat-card span,.stat-card small,.admin-card p,.record-meta,.empty{color:#718096}
+.admin-card h3,.record strong{color:#1b2b45}
+.admin-card input,.admin-card select,.admin-card textarea{background:#fff;color:#17243b;border:1px solid #d9e2ef}
+.admin-card input:focus,.admin-card select:focus,.admin-card textarea:focus{outline:0;border-color:#4b83ee;box-shadow:0 0 0 3px #326ee81c}
+.primary{background:linear-gradient(110deg,#326ee8,#7255d7);color:#fff}
+.outline,.record-actions button{background:#f3f6fc;color:#315fae;border:1px solid #dce5f2}
+.record-actions .soft{background:#edf3ff;color:#315fae;border-color:#d9e5fb}
+.record{border-color:#edf0f6;background:#fff}
+.record strong{color:#1b2b45}
+.workspace-message{background:#eaf2ff;color:#2459ba;box-shadow:0 5px 20px #1e3a8a0b}
+.enrollment-table th,.enrollment-table td{border-color:#e7edf5}
+.enrollment-table th{color:#315fae}
+.enrollment-table td{color:#263750}
+.card-icon{background:#edf3ff;color:#326ee8}
+.login-card{background:#fff}

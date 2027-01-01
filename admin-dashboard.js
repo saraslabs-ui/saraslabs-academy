@@ -100,8 +100,9 @@ function renderCourses(courses) {
   host.innerHTML = courses.map(c => {
     const count = Array.isArray(c.lessons) ? c.lessons.length : (c.lesson_count || 0);
     return `<article class="record"><strong>${escapeHtml(c.title)}</strong>
-      <div class="record-meta">₹${Number(c.price || 0).toLocaleString("en-IN")} · ${count} lesson(s) · ${c.published ? "Published" : "Draft"}</div>
+      <div class="record-meta">₹${Number(c.price || 0).toLocaleString("en-IN")} · ${count} lesson(s) · ${c.published ? "Published" : "Draft"} · ${c.expires_on ? "Expires "+escapeHtml(c.expires_on)+(c.expired?" · EXPIRED":"") : "No expiry"}</div>
       <div class="record-actions">
+        <button type="button" class="soft" data-action="expiry" data-id="${c.id}" data-expiry="${escapeHtml(c.expires_on||"")}">${c.expires_on ? "Change expiry" : "Set expiry"}</button>
         <button type="button" data-action="publish" data-id="${c.id}">${c.published ? "Republish" : "Publish"}</button>
         <button type="button" class="soft" data-action="resources" data-id="${c.id}">View resources</button>
         <button type="button" class="soft" data-action="delete-course" data-id="${c.id}">Delete</button>
@@ -238,6 +239,7 @@ $("#adminCourses").addEventListener("click", async event => {
   const id=button.dataset.id, action=button.dataset.action;
   try{
     if(action==="publish"){const d=await api(`/admin/courses/${id}/publish`,{method:"PATCH",headers:authHeaders()});workspaceMessage(d.message || "Course published.");await loadDashboard();}
+    if(action==="expiry"){const current=button.dataset.expiry||"";const value=prompt("Enter expiry date (YYYY-MM-DD). Leave blank to remove expiry.",current);if(value===null)return;const expires_on=value.trim();if(expires_on&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(expires_on)){workspaceMessage("Enter the date in YYYY-MM-DD format.");return;}const d=await api(`/admin/courses/${id}/expiry`,{method:"PATCH",headers:authHeaders({"Content-Type":"application/json"}),body:JSON.stringify({expires_on:expires_on||null})});workspaceMessage(d.message);await loadDashboard();}
     if(action==="resources"){const rows=await api(`/admin/courses/${id}/resources`,{headers:authHeaders()});const host=$(`#resources-${id}`);host.innerHTML=rows.length?rows.map(r=>`<div class="record-meta">${escapeHtml(r.title)} · ${escapeHtml(r.resource_type)} <button type="button" class="soft" data-action="delete-resource" data-id="${r.id}">Delete</button></div>`).join(""):'<p class="empty">No resources added.</p>';}
     if(action==="delete-course" && confirm("Delete this course and its related content?")){await api(`/admin/courses/${id}`,{method:"DELETE",headers:authHeaders()});workspaceMessage("Course deleted.");await loadDashboard();}
     if(action==="delete-resource"){if(!confirm("Delete this resource?"))return;await api(`/admin/resources/${id}`,{method:"DELETE",headers:authHeaders()});workspaceMessage("Resource deleted.");await loadDashboard();}

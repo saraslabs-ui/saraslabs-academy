@@ -25,9 +25,19 @@ if (year) year.textContent = new Date().getFullYear();
   const featured=document.getElementById("featuredCourseSection");
   const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   try{
-    const base=window.SARAS_ACADEMY_API_BASE||"https://saraslabs-academy-api-sg.onrender.com";
-    const response=await fetch(base+"/courses");
-    if(!response.ok)throw new Error("Courses unavailable");
+    const base=(window.SARAS_ACADEMY_API_BASE||"https://saraslabs-academy-api-sg.onrender.com").replace(/\/$/,"");
+    // Render Free services can sleep. Retry the wake-up request before showing an error.
+    let response=null,lastError=null;
+    for(let attempt=0;attempt<5;attempt++){
+      try{
+        response=await fetch(base+"/courses",{cache:"no-store",signal:AbortSignal.timeout(25000)});
+        if(response.ok)break;
+        if(![502,503,504].includes(response.status))throw new Error("Courses unavailable (HTTP "+response.status+")");
+        lastError=new Error("Academy API is waking up (HTTP "+response.status+")");
+      }catch(error){lastError=error;}
+      if(attempt<4)await new Promise(resolve=>setTimeout(resolve,Math.min(3000*(attempt+1),10000)));
+    }
+    if(!response||!response.ok)throw lastError||new Error("Academy API unavailable");
     const courses=await response.json();
     if(!Array.isArray(courses))throw new Error("Invalid course response");
     if(courses.length&&featured){

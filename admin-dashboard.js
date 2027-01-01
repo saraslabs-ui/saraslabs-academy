@@ -174,6 +174,8 @@ async function loadDashboard() {
   ]);
   window.adminCourseCache=courses;
   populatePromoCoursePicker(courses);
+  // Load the promo list on dashboard startup; the placeholder otherwise remains visible.
+  void loadPromoCodes();
   fillCourseSelects(courses);
   renderCourses(courses);
   renderLives(lives);
